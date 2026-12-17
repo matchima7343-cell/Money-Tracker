@@ -74,6 +74,10 @@
   --transfer-soft: rgba(245, 158, 11, 0.15);
   --transfer-text: #fbbf24;
 
+  --color-advance: #0ea5e9;
+  --advance-soft: rgba(14, 165, 233, 0.15);
+  --advance-text: #38bdf8;
+
   /* Status Aliases */
   --color-info: #38bdf8;
   --info-soft: rgba(56, 189, 248, 0.14);
@@ -176,6 +180,10 @@
   --color-transfer: #d97706;
   --transfer-soft: rgba(217, 119, 6, 0.13);
   --transfer-text: #b45309;
+
+  --color-advance: #0284c7;
+  --advance-soft: rgba(14, 165, 233, 0.12);
+  --advance-text: #0369a1;
 
   /* Status Aliases */
   --color-info: #0284c7;
@@ -1552,6 +1560,15 @@ h1, h2, h3, h4, p {
   color: var(--transfer-text);
 }
 
+.badge-advance {
+  background-color: var(--advance-soft);
+  color: var(--advance-text);
+}
+
+.text-advance {
+  color: var(--advance-text);
+}
+
 /* --------------------------------------------------------------------------
    Segmented Toggles & Quick Chips
    -------------------------------------------------------------------------- */
@@ -1750,6 +1767,11 @@ h1, h2, h3, h4, p {
   color: var(--transfer-text);
 }
 
+.tx-icon.advance {
+  background-color: var(--advance-soft);
+  color: var(--advance-text);
+}
+
 .tx-main {
   min-width: 0;
   flex: 1;
@@ -1804,6 +1826,63 @@ h1, h2, h3, h4, p {
 
 .tx-amount.transfer {
   color: var(--transfer-text);
+}
+
+.tx-amount.advance {
+  color: var(--advance-text);
+}
+
+/* Pending Advances & Split Bill Box */
+.advance-card {
+  border-color: rgba(14, 165, 233, 0.25);
+}
+
+.advance-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.advance-item-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.advance-item-row:first-child {
+  padding-top: 0;
+}
+
+.advance-item-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.split-box {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+}
+
+.split-toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.split-summary-line {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
 }
 
 .tx-actions {
@@ -2847,7 +2926,7 @@ const { ISO_RE, getCurrentSaturdayISO, r2, uid } = __require("src/core/utils.js"
 
 const SCHEMA_VERSION = 4;
 const CHANNELS = ["Bank Account", "TrueMoney"];
-const TX_TYPES = ["income", "expense", "savings", "transfer"];
+const TX_TYPES = ["income", "expense", "savings", "transfer", "advance"];
 
 const LEGACY_STORAGE_KEY = "weekly_income_expense_tracker_v1";
 const LEGACY_THEME_KEY = "weekly_tracker_theme_xmas_v1";
@@ -2934,7 +3013,54 @@ function sanitizeTransaction(t, idx = 0) {
     };
   }
 
+  if (t.type === "advance") {
+    const repayments = Array.isArray(t.repayments)
+      ? t.repayments
+          .filter((r) => r && ISO_RE.test(r.date) && Number(r.amount) > 0)
+          .map((r, ri) => ({
+            id: String(r.id || `rep_${idx}_${ri}_${Date.now()}`),
+            amount: r2(r.amount),
+            date: r.date,
+            channel: CHANNELS.includes(r.channel) ? r.channel : CHANNELS[0],
+            note: String(r.note || "").trim(),
+            createdAt: Number(r.createdAt) || createdAt
+          }))
+      : [];
+    const writeOffs = Array.isArray(t.writeOffs)
+      ? t.writeOffs
+          .filter((w) => w && ISO_RE.test(w.date) && Number(w.amount) > 0)
+          .map((w, wi) => ({
+            id: String(w.id || `wo_${idx}_${wi}_${Date.now()}`),
+            amount: r2(w.amount),
+            date: w.date,
+            category: String(w.category || DEFAULT_CATEGORIES.expense[0] || "อื่นๆ").trim() || "อื่นๆ",
+            ...(w.txId ? { txId: String(w.txId) } : {}),
+            note: String(w.note || "").trim(),
+            createdAt: Number(w.createdAt) || createdAt
+          }))
+      : [];
+    return {
+      id: String(t.id || `tx_imp_${idx}_${Date.now()}`),
+      type: "advance",
+      amount: r2(t.amount),
+      date: t.date,
+      channel: CHANNELS.includes(t.channel) ? t.channel : CHANNELS[0],
+      category: String(t.category || "สำรองจ่าย").trim() || "สำรองจ่าย",
+      person: String(t.person || "").trim(),
+      note: String(t.note || "").trim(),
+      repayments,
+      writeOffs,
+      createdAt,
+      updatedAt,
+      ...baseExtras
+    };
+  }
+
   if (!["income", "expense", "savings"].includes(t.type)) return null;
+  if (t.type === "expense") {
+    if (t.cashAlreadyDeducted === true) baseExtras.cashAlreadyDeducted = true;
+    if (t.fromAdvanceId) baseExtras.fromAdvanceId = String(t.fromAdvanceId);
+  }
   return {
     id: String(t.id || `tx_imp_${idx}_${Date.now()}`),
     type: t.type,
@@ -3161,7 +3287,71 @@ const {
 } = __require("src/core/utils.js");
 const { CHANNELS, DEFAULT_CATEGORIES } = __require("src/core/schema.js");
 
-const REGULAR_TYPES = ["income", "expense", "savings"];
+const REGULAR_TYPES = ["income", "expense", "savings", "advance"];
+
+/** Summarize repayment and write-off status for an advance transaction. */
+function getAdvanceSummary(tx) {
+  if (!tx || tx.type !== "advance") {
+    return { amount: 0, repaid: 0, writtenOff: 0, settled: 0, remaining: 0, status: "settled" };
+  }
+  const amount = r2(tx.amount);
+  const repaid = r2(
+    (Array.isArray(tx.repayments) ? tx.repayments : []).reduce((s, r) => s + r2(r?.amount), 0)
+  );
+  const writtenOff = r2(
+    (Array.isArray(tx.writeOffs) ? tx.writeOffs : []).reduce((s, w) => s + r2(w?.amount), 0)
+  );
+  const settled = r2(repaid + writtenOff);
+  const remaining = Math.max(0, r2(amount - settled));
+  const status = remaining <= 0 ? "settled" : settled > 0 ? "partial" : "pending";
+  return { amount, repaid, writtenOff, settled, remaining, status };
+}
+
+/** Locate an advance transaction in current week or archived history. */
+function findAdvanceInState(state, advanceId) {
+  if (!state || !advanceId) return null;
+  const cur = (state.transactions || []).find((t) => t?.id === advanceId && t.type === "advance");
+  if (cur) return { tx: cur, isCurrentWeek: true, historyStart: null };
+  for (const h of state.history || []) {
+    const found = (h?.transactions || []).find((t) => t?.id === advanceId && t.type === "advance");
+    if (found) return { tx: found, isCurrentWeek: false, historyStart: h.start || null };
+  }
+  return null;
+}
+
+/** Return all advance transactions across current and past weeks that still have remaining > 0. */
+function getPendingAdvances(state) {
+  const seen = new Set();
+  const items = [];
+
+  for (const tx of state?.transactions || []) {
+    if (!tx?.id || seen.has(tx.id)) continue;
+    seen.add(tx.id);
+    if (tx.type !== "advance") continue;
+    const summary = getAdvanceSummary(tx);
+    if (summary.remaining > 0) {
+      items.push({ tx, summary, isCurrentWeek: true, historyStart: null });
+    }
+  }
+
+  for (const h of state?.history || []) {
+    for (const tx of h?.transactions || []) {
+      if (!tx?.id || seen.has(tx.id)) continue;
+      seen.add(tx.id);
+      if (tx.type !== "advance") continue;
+      const summary = getAdvanceSummary(tx);
+      if (summary.remaining > 0) {
+        items.push({ tx, summary, isCurrentWeek: false, historyStart: h.start || null });
+      }
+    }
+  }
+
+  return items.sort((a, b) => {
+    const dc = String(b.tx.date || "").localeCompare(String(a.tx.date || ""));
+    if (dc !== 0) return dc;
+    return (Number(b.tx.createdAt) || 0) - (Number(a.tx.createdAt) || 0);
+  });
+}
 
 /** Resolve a Date, ISO string, or timestamp into a local YYYY-MM-DD string. */
 function resolveRefISO(refDate = new Date()) {
@@ -3184,7 +3374,8 @@ function buildBudgetStatus(limitVal, spentVal) {
 /** Compute weekly cashflow and per-channel balances from transactions and opening rollovers. */
 function computeMetrics(
   txList = [],
-  rollByCh = { "Bank Account": 0, TrueMoney: 0 }
+  rollByCh = { "Bank Account": 0, TrueMoney: 0 },
+  options = {}
 ) {
   const ch = {};
   for (const c of CHANNELS) {
@@ -3192,20 +3383,27 @@ function computeMetrics(
       roll: r2(rollByCh?.[c]),
       inc: 0,
       exp: 0,
+      cashExp: 0,
       sav: 0,
       trIn: 0,
       trOut: 0,
+      advOut: 0,
+      advRepaid: 0,
       bal: 0
     };
   }
 
   let extraIncome = 0;
   let expense = 0;
+  let cashExpense = 0;
   let savings = 0;
+  let advanceOut = 0;
+  let advanceRepaid = 0;
   let incCount = 0;
   let expCount = 0;
   let savCount = 0;
   let transferCount = 0;
+  let advanceCount = 0;
 
   for (const tx of txList || []) {
     if (!tx) continue;
@@ -3231,34 +3429,89 @@ function computeMetrics(
       expense = r2(expense + amt);
       expCount++;
       if (ch[tx.channel]) ch[tx.channel].exp = r2(ch[tx.channel].exp + amt);
+      if (!tx.cashAlreadyDeducted) {
+        cashExpense = r2(cashExpense + amt);
+        if (ch[tx.channel]) ch[tx.channel].cashExp = r2(ch[tx.channel].cashExp + amt);
+      }
     } else if (tx.type === "savings") {
       savings = r2(savings + amt);
       savCount++;
       if (ch[tx.channel]) ch[tx.channel].sav = r2(ch[tx.channel].sav + amt);
+    } else if (tx.type === "advance") {
+      advanceOut = r2(advanceOut + amt);
+      advanceCount++;
+      if (ch[tx.channel]) ch[tx.channel].advOut = r2(ch[tx.channel].advOut + amt);
+    }
+  }
+
+  const advSource = Array.isArray(options?.allTransactions) ? options.allTransactions : txList || [];
+  const cycleStartISO = ISO_RE.test(options?.cycleStartISO || "") ? options.cycleStartISO : null;
+  const cycleEndISO = ISO_RE.test(options?.cycleEndISO || "") ? options.cycleEndISO : null;
+
+  let pendingAdvanceTotal = 0;
+  let pendingAdvanceCount = 0;
+  const seenAdv = new Set();
+
+  for (const tx of advSource) {
+    if (!tx || tx.type !== "advance") continue;
+    if (tx.id) {
+      if (seenAdv.has(tx.id)) continue;
+      seenAdv.add(tx.id);
+    }
+    const summary = getAdvanceSummary(tx);
+    if (summary.remaining > 0) {
+      pendingAdvanceTotal = r2(pendingAdvanceTotal + summary.remaining);
+      pendingAdvanceCount++;
+    }
+    for (const rep of Array.isArray(tx.repayments) ? tx.repayments : []) {
+      if (!rep || !ISO_RE.test(rep.date)) continue;
+      if (cycleStartISO && rep.date < cycleStartISO) continue;
+      if (cycleEndISO && rep.date >= cycleEndISO) continue;
+      const rAmt = r2(rep.amount);
+      if (rAmt > 0 && ch[rep.channel]) {
+        ch[rep.channel].advRepaid = r2(ch[rep.channel].advRepaid + rAmt);
+        advanceRepaid = r2(advanceRepaid + rAmt);
+      }
     }
   }
 
   let rolloverIn = 0;
+  let netRemaining = 0;
   for (const c of CHANNELS) {
     const entry = ch[c];
-    entry.bal = r2(entry.roll + entry.inc + entry.trIn - entry.exp - entry.sav - entry.trOut);
+    entry.bal = r2(
+      entry.roll +
+        entry.inc +
+        entry.trIn +
+        entry.advRepaid -
+        entry.cashExp -
+        entry.sav -
+        entry.trOut -
+        entry.advOut
+    );
     rolloverIn = r2(rolloverIn + entry.roll);
+    netRemaining = r2(netRemaining + entry.bal);
   }
 
   const totalAvailable = r2(rolloverIn + extraIncome);
-  const netRemaining = r2(totalAvailable - expense - savings);
 
   return {
     rolloverIn,
     extraIncome,
     totalAvailable,
     expense,
+    cashExpense,
     savings,
+    advanceOut,
+    advanceRepaid,
+    pendingAdvanceTotal,
+    pendingAdvanceCount,
     netRemaining,
     incCount,
     expCount,
     savCount,
     transferCount,
+    advanceCount,
     ch
   };
 }
@@ -3292,16 +3545,34 @@ function addTransaction(state, payload) {
   if (!CHANNELS.includes(channel)) return null;
 
   const now = Date.now();
+  const category =
+    type === "advance"
+      ? String(payload.category || "สำรองจ่าย").trim() || "สำรองจ่าย"
+      : String(payload.category || DEFAULT_CATEGORIES[type]?.[0] || "อื่นๆ").trim() || "อื่นๆ";
+
   const tx = {
     id: uid("tx"),
     type,
     amount,
     date,
     channel,
-    category: String(payload.category || DEFAULT_CATEGORIES[type]?.[0] || "อื่นๆ").trim() || "อื่นๆ",
+    category,
     note: String(payload.note || "").trim(),
     createdAt: now,
     updatedAt: now,
+    ...(type === "advance"
+      ? {
+          person: String(payload.person || "").trim(),
+          repayments: [],
+          writeOffs: []
+        }
+      : {}),
+    ...(type === "expense" && payload.cashAlreadyDeducted === true
+      ? { cashAlreadyDeducted: true }
+      : {}),
+    ...(type === "expense" && payload.fromAdvanceId
+      ? { fromAdvanceId: String(payload.fromAdvanceId) }
+      : {}),
     ...(payload.recurringId ? { recurringId: String(payload.recurringId) } : {}),
     ...(payload.recurringKey ? { recurringKey: String(payload.recurringKey) } : {}),
     ...(payload.goalId ? { goalId: String(payload.goalId) } : {})
@@ -3330,11 +3601,22 @@ function updateTransaction(state, id, patch) {
 
   if (!(nextAmount > 0) || !ISO_RE.test(nextDate)) return null;
 
+  // Prevent changing type or shrinking amount below already-settled value for settled/partial advances.
+  if (prev.type === "advance") {
+    const prevSummary = getAdvanceSummary(prev);
+    if (nextType !== "advance" && prevSummary.settled > 0) return null;
+    if (nextType === "advance" && nextAmount < prevSummary.settled) return null;
+  }
+
   const now = Date.now();
   const extras = {};
   if (prev.recurringId) extras.recurringId = prev.recurringId;
   if (prev.recurringKey) extras.recurringKey = prev.recurringKey;
   if (prev.goalId) extras.goalId = prev.goalId;
+  if (nextType === "expense") {
+    if (prev.cashAlreadyDeducted === true) extras.cashAlreadyDeducted = true;
+    if (prev.fromAdvanceId) extras.fromAdvanceId = prev.fromAdvanceId;
+  }
 
   let updated;
   if (nextType === "transfer") {
@@ -3367,19 +3649,31 @@ function updateTransaction(state, id, patch) {
   } else if (REGULAR_TYPES.includes(nextType)) {
     const nextChannel = patch.channel ?? prev.channel;
     if (!CHANNELS.includes(nextChannel)) return null;
-    const fallbackCat = DEFAULT_CATEGORIES[nextType]?.[0] || "อื่นๆ";
+    const fallbackCat = nextType === "advance" ? "สำรองจ่าย" : DEFAULT_CATEGORIES[nextType]?.[0] || "อื่นๆ";
+    const resolvedCat =
+      nextType === "advance"
+        ? String(patch.category !== undefined ? patch.category : prev.type === "advance" ? prev.category : fallbackCat).trim() || fallbackCat
+        : String(patch.category !== undefined ? patch.category : prev.category || fallbackCat).trim() || fallbackCat;
     updated = {
       id: prev.id,
       type: nextType,
       amount: nextAmount,
       date: nextDate,
       channel: nextChannel,
-      category:
-        String(patch.category !== undefined ? patch.category : prev.category || fallbackCat).trim() ||
-        fallbackCat,
+      category: resolvedCat,
       note: patch.note !== undefined ? String(patch.note || "").trim() : String(prev.note || ""),
       createdAt: prev.createdAt,
       updatedAt: now,
+      ...(nextType === "advance"
+        ? {
+            person:
+              patch.person !== undefined
+                ? String(patch.person || "").trim()
+                : String(prev.person || ""),
+            repayments: Array.isArray(prev.repayments) ? prev.repayments : [],
+            writeOffs: Array.isArray(prev.writeOffs) ? prev.writeOffs : []
+          }
+        : {}),
       ...extras
     };
   } else {
@@ -3409,6 +3703,13 @@ function deleteTransaction(state, id) {
       0,
       r2((Number(state.cumulativeSavings) || 0) - r2(removed.amount))
     );
+  }
+  if (removed.type === "expense" && removed.fromAdvanceId) {
+    const found = findAdvanceInState(state, removed.fromAdvanceId);
+    if (found?.tx && Array.isArray(found.tx.writeOffs)) {
+      found.tx.writeOffs = found.tx.writeOffs.filter((w) => w?.txId !== removed.id);
+      found.tx.updatedAt = Date.now();
+    }
   }
   return removed;
 }
@@ -3476,6 +3777,115 @@ function addTransfer(state, { amount, date, fromChannel, toChannel, note } = {})
   return tx;
 }
 
+/** Add a split bill: user's own portion as expense + friend's portion as advance. */
+function addSplitExpenseWithAdvance(
+  state,
+  { totalAmount, ownAmount, advanceAmount, date, channel, category, person, note } = {}
+) {
+  if (!state) return null;
+  const total = r2(totalAmount);
+  const own = r2(ownAmount);
+  const adv = r2(advanceAmount);
+  if (!(total > 0) || !(own > 0) || !(adv > 0)) return null;
+  if (r2(own + adv) !== total) return null;
+  if (!ISO_RE.test(date) || !CHANNELS.includes(channel)) return null;
+
+  const cleanNote = String(note || "").trim();
+  const cleanPerson = String(person || "").trim();
+
+  const expenseTx = addTransaction(state, {
+    type: "expense",
+    amount: own,
+    date,
+    channel,
+    category: category || DEFAULT_CATEGORIES.expense[0],
+    note: cleanNote
+  });
+  if (!expenseTx) return null;
+
+  const advanceTx = addTransaction(state, {
+    type: "advance",
+    amount: adv,
+    date,
+    channel,
+    category: "สำรองจ่าย",
+    person: cleanPerson,
+    note: cleanNote || (category ? `ส่วนของ${cleanPerson || "คนอื่น"} (${category})` : "")
+  });
+
+  return { expenseTx, advanceTx };
+}
+
+/** Record a full or partial repayment on an advance transaction without creating a new tx row. */
+function repayAdvance(state, advanceId, { amount, date, channel, note } = {}) {
+  const found = findAdvanceInState(state, advanceId);
+  if (!found?.tx) return null;
+
+  const adv = found.tx;
+  const summary = getAdvanceSummary(adv);
+  const amt = r2(amount);
+  if (!(amt > 0) || amt > summary.remaining) return null;
+  if (!ISO_RE.test(date) || !CHANNELS.includes(channel)) return null;
+
+  if (!Array.isArray(adv.repayments)) adv.repayments = [];
+  const repayment = {
+    id: uid("rep"),
+    amount: amt,
+    date,
+    channel,
+    note: String(note || "").trim(),
+    createdAt: Date.now()
+  };
+  adv.repayments.push(repayment);
+  adv.updatedAt = Date.now();
+
+  return { tx: adv, repayment, summary: getAdvanceSummary(adv) };
+}
+
+/** Convert remaining (or partial) advance balance into a real expense without deducting cash twice. */
+function writeOffAdvance(state, advanceId, { amount, date, category, note } = {}) {
+  const found = findAdvanceInState(state, advanceId);
+  if (!found?.tx) return null;
+
+  const adv = found.tx;
+  const summary = getAdvanceSummary(adv);
+  const amt = r2(amount);
+  if (!(amt > 0) || amt > summary.remaining) return null;
+  if (!ISO_RE.test(date)) return null;
+
+  const cleanNote = String(note || "").trim();
+  const expenseNote =
+    cleanNote ||
+    (adv.person ? `ยกหนี้สำรองจ่าย: ${adv.person}` : adv.note ? `ยกหนี้: ${adv.note}` : "ยกหนี้สำรองจ่าย");
+
+  const expenseTx = addTransaction(state, {
+    type: "expense",
+    amount: amt,
+    date,
+    channel: adv.channel,
+    category: category || DEFAULT_CATEGORIES.expense[0],
+    note: expenseNote,
+    cashAlreadyDeducted: true,
+    fromAdvanceId: adv.id
+  });
+  if (!expenseTx) return null;
+
+  if (!Array.isArray(adv.writeOffs)) adv.writeOffs = [];
+  const writeOff = {
+    id: uid("wo"),
+    amount: amt,
+    date,
+    category: expenseTx.category,
+    txId: expenseTx.id,
+    note: cleanNote,
+    createdAt: Date.now()
+  };
+  adv.writeOffs.push(writeOff);
+  adv.updatedAt = Date.now();
+
+  return { tx: adv, expenseTx, writeOff, summary: getAdvanceSummary(adv) };
+}
+
 /** Compute Sat-Fri daily budget allowance and pacing metrics for refDate. */
 function computeDailyBudget(state, refDate = new Date()) {
   const todayISO = resolveRefISO(refDate);
@@ -3486,8 +3896,32 @@ function computeDailyBudget(state, refDate = new Date()) {
   const daysLeft = cycleEnded ? 0 : Math.max(1, 7 - Math.max(0, idx));
 
   const txs = state?.transactions || [];
-  const m = computeMetrics(txs, state?.rolloverByChannel);
-  const spendable = r2(m.totalAvailable - m.savings);
+  const allTxs = getAllUniqueTransactions(state);
+  const m = computeMetrics(txs, state?.rolloverByChannel, {
+    allTransactions: allTxs,
+    cycleStartISO: startISO
+  });
+
+  // Unpaid advances from prior weeks reduced rolloverIn, so add back their unpaid balance
+  // as of startISO so daily budget allowance stays accurate across week rollovers.
+  let priorWeekAdvanceCarry = 0;
+  for (const tx of allTxs) {
+    if (!tx || tx.type !== "advance" || !ISO_RE.test(tx.date) || tx.date >= startISO) continue;
+    const repaidBefore = r2(
+      (Array.isArray(tx.repayments) ? tx.repayments : [])
+        .filter((r) => r && ISO_RE.test(r.date) && r.date < startISO)
+        .reduce((s, r) => s + r2(r.amount), 0)
+    );
+    const writtenOffBefore = r2(
+      (Array.isArray(tx.writeOffs) ? tx.writeOffs : [])
+        .filter((w) => w && ISO_RE.test(w.date) && w.date < startISO)
+        .reduce((s, w) => s + r2(w.amount), 0)
+    );
+    const unpaidAtStart = Math.max(0, r2(r2(tx.amount) - repaidBefore - writtenOffBefore));
+    priorWeekAdvanceCarry = r2(priorWeekAdvanceCarry + unpaidAtStart);
+  }
+
+  const spendable = r2(m.totalAvailable + priorWeekAdvanceCarry - m.savings);
   const weeklyBudget = r2(state?.weeklyBudget);
   const cap = weeklyBudget > 0 ? Math.min(spendable, weeklyBudget) : spendable;
 
@@ -3568,6 +4002,7 @@ function computeBudgetSummary(state, refDate = new Date()) {
 function computeDailyBreakdown(state) {
   const startISO = state?.cycleStartISO || getCurrentSaturdayISO();
   const txs = state?.transactions || [];
+  const allTxs = getAllUniqueTransactions(state);
   let running = r2(
     (Number(state?.rolloverByChannel?.["Bank Account"]) || 0) +
       (Number(state?.rolloverByChannel?.TrueMoney) || 0)
@@ -3577,7 +4012,16 @@ function computeDailyBreakdown(state) {
     if (!t || !ISO_RE.test(t.date) || t.date >= startISO) continue;
     const amt = r2(t.amount);
     if (t.type === "income") running = r2(running + amt);
-    else if (t.type === "expense" || t.type === "savings") running = r2(running - amt);
+    else if (t.type === "expense" && !t.cashAlreadyDeducted) running = r2(running - amt);
+    else if (t.type === "savings" || t.type === "advance") running = r2(running - amt);
+  }
+  for (const t of allTxs) {
+    if (!t || t.type !== "advance") continue;
+    for (const rep of Array.isArray(t.repayments) ? t.repayments : []) {
+      if (rep && ISO_RE.test(rep.date) && rep.date < startISO) {
+        running = r2(running + r2(rep.amount));
+      }
+    }
   }
 
   const days = [];
@@ -3586,16 +4030,30 @@ function computeDailyBreakdown(state) {
     const dayName = parseISO(iso).toLocaleDateString("th-TH", { weekday: "short" });
     let inc = 0;
     let exp = 0;
+    let cashExp = 0;
     let sav = 0;
+    let advOut = 0;
+    let advRepaid = 0;
     for (const t of txs) {
       if (!t || t.date !== iso) continue;
       const amt = r2(t.amount);
       if (t.type === "income") inc = r2(inc + amt);
-      else if (t.type === "expense") exp = r2(exp + amt);
-      else if (t.type === "savings") sav = r2(sav + amt);
+      else if (t.type === "expense") {
+        exp = r2(exp + amt);
+        if (!t.cashAlreadyDeducted) cashExp = r2(cashExp + amt);
+      } else if (t.type === "savings") sav = r2(sav + amt);
+      else if (t.type === "advance") advOut = r2(advOut + amt);
     }
-    running = r2(running + inc - exp - sav);
-    days.push({ iso, dayName, inc, exp, sav, running });
+    for (const t of allTxs) {
+      if (!t || t.type !== "advance") continue;
+      for (const rep of Array.isArray(t.repayments) ? t.repayments : []) {
+        if (rep && rep.date === iso) {
+          advRepaid = r2(advRepaid + r2(rep.amount));
+        }
+      }
+    }
+    running = r2(running + inc + advRepaid - cashExp - sav - advOut);
+    days.push({ iso, dayName, inc, exp, sav, advOut, advRepaid, running });
   }
 
   return days;
@@ -3618,7 +4076,11 @@ function filterAndSortTransactions(
 
   const filtered = (transactions || []).filter((t) => {
     if (!t) return false;
-    if (type && type !== "All" && t.type !== type) return false;
+    if (type === "advance_pending") {
+      if (t.type !== "advance" || getAdvanceSummary(t).remaining <= 0) return false;
+    } else if (type && type !== "All" && t.type !== type) {
+      return false;
+    }
     if (channel && channel !== "All") {
       if (t.type === "transfer") {
         if (t.fromChannel !== channel && t.toChannel !== channel) return false;
@@ -3633,6 +4095,7 @@ function filterAndSortTransactions(
     if (q) {
       const hay = [
         t.category,
+        t.person,
         t.note,
         t.channel,
         t.fromChannel,
@@ -3664,6 +4127,9 @@ function filterAndSortTransactions(
   });
 }
 
+exports.getAdvanceSummary = getAdvanceSummary;
+exports.findAdvanceInState = findAdvanceInState;
+exports.getPendingAdvances = getPendingAdvances;
 exports.computeMetrics = computeMetrics;
 exports.getAllUniqueTransactions = getAllUniqueTransactions;
 exports.addTransaction = addTransaction;
@@ -3671,13 +4137,16 @@ exports.updateTransaction = updateTransaction;
 exports.deleteTransaction = deleteTransaction;
 exports.duplicateTransaction = duplicateTransaction;
 exports.addTransfer = addTransfer;
+exports.addSplitExpenseWithAdvance = addSplitExpenseWithAdvance;
+exports.repayAdvance = repayAdvance;
+exports.writeOffAdvance = writeOffAdvance;
 exports.computeDailyBudget = computeDailyBudget;
 exports.computeBudgetSummary = computeBudgetSummary;
 exports.computeDailyBreakdown = computeDailyBreakdown;
 exports.filterAndSortTransactions = filterAndSortTransactions;
     },
     "src/core/rollover.js": function (exports, __require) {
-const { computeMetrics } = __require("src/core/finance.js");
+const { computeMetrics, getAllUniqueTransactions } = __require("src/core/finance.js");
 const { addDaysISO, getCurrentSaturdayISO, r2 } = __require("src/core/utils.js");
 
 /** Archive the active Sat-Fri cycle into history and roll balances into the next week. */
@@ -3695,7 +4164,12 @@ function advanceOneWeek(state, { keepFutureTx = true } = {}) {
     "Bank Account": r2(state.rolloverByChannel?.["Bank Account"]),
     TrueMoney: r2(state.rolloverByChannel?.TrueMoney)
   };
-  const m = computeMetrics(oldTx, rollInByCh);
+  const allTxs = getAllUniqueTransactions(state);
+  const m = computeMetrics(oldTx, rollInByCh, {
+    allTransactions: allTxs,
+    cycleStartISO: oldStart,
+    cycleEndISO: nextStart
+  });
   const outByCh = {
     "Bank Account": m.ch["Bank Account"].bal,
     TrueMoney: m.ch["TrueMoney"].bal
@@ -4004,16 +4478,22 @@ function buildCSVContent(transactions) {
 
   const header = ["date", "type", "channel", "category", "amount", "note"];
   const rows = [header].concat(
-    list.map((t) => [
-      t?.date ?? "",
-      t?.type ?? "",
-      t?.type === "transfer"
-        ? `${t.fromChannel ?? t.channel ?? ""} -> ${t.toChannel ?? ""}`
-        : t?.channel ?? "",
-      t?.category ?? "",
-      t?.amount ?? "",
-      t?.note ?? ""
-    ])
+    list.map((t) => {
+      const extraNote =
+        t?.type === "advance" && t?.person
+          ? `[${t.person}]${t.note ? ` ${t.note}` : ""}`
+          : t?.note ?? "";
+      return [
+        t?.date ?? "",
+        t?.type ?? "",
+        t?.type === "transfer"
+          ? `${t.fromChannel ?? t.channel ?? ""} -> ${t.toChannel ?? ""}`
+          : t?.channel ?? "",
+        t?.category ?? "",
+        t?.amount ?? "",
+        extraNote
+      ];
+    })
   );
 
   return "\uFEFF" + rows.map((row) => row.map(escapeCsvCell).join(",")).join("\r\n");
@@ -4793,13 +5273,20 @@ exports.$$ = $$;
     "src/ui/dashboardView.js": function (exports, __require) {
 const { esc, formatShortDate, formatTHB } = __require("src/core/utils.js");
 const { CHANNELS } = __require("src/core/schema.js");
-const { computeDailyBudget, computeMetrics } = __require("src/core/finance.js");
+const {
+  computeDailyBudget,
+  computeMetrics,
+  getAdvanceSummary,
+  getAllUniqueTransactions,
+  getPendingAdvances
+} = __require("src/core/finance.js");
 
 const ICONS = {
   income: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>`,
   expense: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>`,
   savings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></svg>`,
   transfer: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 3 4 4-4 4"/><path d="M3 7h18"/><path d="m7 21-4-4 4-4"/><path d="M21 17H3"/></svg>`,
+  advance: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>`,
   edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
   copy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
   trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`,
@@ -4840,8 +5327,53 @@ function renderAccountMagicCard(channelName, ch, dotColor) {
           <span>โอนเข้า / ออก</span>
           <strong class="tabular-nums">+${formatTHB(ch.trIn)} / -${formatTHB(ch.trOut)}</strong>
         </div>
+        ${
+          ch.advOut > 0 || ch.advRepaid > 0
+            ? `
+          <div class="account-stat" style="grid-column: 1 / -1;">
+            <span>สำรองจ่าย / รับคืน</span>
+            <strong class="tabular-nums text-advance">-${formatTHB(ch.advOut)} / +${formatTHB(ch.advRepaid)}</strong>
+          </div>
+        `
+            : ""
+        }
       </div>
     </article>
+  `;
+}
+
+function renderPendingAdvanceRow(item) {
+  const { tx, summary, isCurrentWeek } = item;
+  const personLabel = tx.person ? esc(tx.person) : "สำรองจ่าย";
+  const noteHtml = tx.note ? `<span>· ${esc(tx.note)}</span>` : "";
+  const weekBadge = isCurrentWeek
+    ? ""
+    : `<span class="badge badge-neutral" style="padding: 1px 7px; font-size: 0.68rem;">ข้ามสัปดาห์</span>`;
+  const amountDetail =
+    summary.settled > 0
+      ? `รอคืน ${formatTHB(summary.remaining)} <span class="text-muted" style="font-weight: 400; font-size: 0.76rem;">/ ${formatTHB(summary.amount)}</span>`
+      : `รอคืน ${formatTHB(summary.remaining)}`;
+
+  return `
+    <div class="advance-item-row">
+      <div class="tx-left">
+        <div class="tx-icon advance">${ICONS.advance}</div>
+        <div class="tx-main">
+          <div class="tx-title">${personLabel}</div>
+          <div class="tx-meta">
+            <span class="tabular-nums">${esc(formatShortDate(tx.date, true))}</span>
+            <span>· จ่ายจาก ${esc(tx.channel || "")}</span>
+            ${weekBadge}
+            ${noteHtml}
+          </div>
+        </div>
+      </div>
+      <div class="advance-item-actions">
+        <div class="tx-amount advance tabular-nums">${amountDetail}</div>
+        <button type="button" class="btn btn-primary btn-sm" data-action="repay-advance" data-id="${esc(tx.id)}">รับคืน</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-action="writeoff-advance" data-id="${esc(tx.id)}" title="ยกหนี้ / เปลี่ยนเป็นรายจ่ายจริง">ยกหนี้</button>
+      </div>
+    </div>
   `;
 }
 
@@ -4852,12 +5384,25 @@ function formatTxAmountDisplay(tx) {
 }
 
 function renderRecentTxRow(tx) {
-  const title =
-    tx.type === "transfer"
-      ? `${esc(tx.fromChannel || tx.channel)} → ${esc(tx.toChannel)}`
-      : esc(tx.category || "อื่นๆ");
+  let title = esc(tx.category || "อื่นๆ");
+  if (tx.type === "transfer") {
+    title = `${esc(tx.fromChannel || tx.channel)} → ${esc(tx.toChannel)}`;
+  } else if (tx.type === "advance") {
+    title = tx.person ? `สำรองจ่าย · ${esc(tx.person)}` : "สำรองจ่าย";
+  }
   const channelText = tx.type === "transfer" ? "ย้ายเงิน" : esc(tx.channel || "");
   const noteHtml = tx.note ? `<span>· ${esc(tx.note)}</span>` : "";
+
+  let advBadge = "";
+  if (tx.type === "advance") {
+    const sum = getAdvanceSummary(tx);
+    advBadge =
+      sum.status === "settled"
+        ? `<span class="badge badge-ok" style="padding: 1px 7px; font-size: 0.68rem;">คืนครบแล้ว</span>`
+        : sum.status === "partial"
+          ? `<span class="badge badge-advance" style="padding: 1px 7px; font-size: 0.68rem;">รอคืน ${formatTHB(sum.remaining)}</span>`
+          : `<span class="badge badge-advance" style="padding: 1px 7px; font-size: 0.68rem;">รอคืน</span>`;
+  }
 
   return `
     <div class="tx-row">
@@ -4868,6 +5413,7 @@ function renderRecentTxRow(tx) {
           <div class="tx-meta">
             <span class="tabular-nums">${esc(formatShortDate(tx.date))}</span>
             <span>· ${channelText}</span>
+            ${advBadge}
             ${noteHtml}
           </div>
         </div>
@@ -4900,8 +5446,13 @@ function renderDashboardView(container, state) {
   if (!container) return;
 
   const txs = Array.isArray(state?.transactions) ? state.transactions : [];
-  const m = computeMetrics(txs, state?.rolloverByChannel);
+  const allTxs = getAllUniqueTransactions(state);
+  const m = computeMetrics(txs, state?.rolloverByChannel, {
+    allTransactions: allTxs,
+    cycleStartISO: state?.cycleStartISO
+  });
   const daily = computeDailyBudget(state);
+  const pendingAdvances = getPendingAdvances(state);
 
   const dailyPct =
     daily.allow > 0
@@ -4963,10 +5514,21 @@ function renderDashboardView(container, state) {
               <strong class="text-savings">${formatTHB(state?.cumulativeSavings || 0)}</strong>
               <button type="button" class="btn btn-ghost btn-sm" style="height:22px;padding:0 6px;font-size:0.74rem;" data-action="edit-cumulative">ปรับ</button>
             </div>
+            ${
+              m.pendingAdvanceTotal > 0
+                ? `
+              <div class="hero-stat-chip">
+                <span>รอโอนคืน</span>
+                <strong class="text-advance tabular-nums">${formatTHB(m.pendingAdvanceTotal)}</strong>
+              </div>
+            `
+                : ""
+            }
           </div>
 
           <div class="hero-actions-bar">
             <button type="button" class="btn shimmer-btn" data-action="open-add-tx" data-type="expense">+ รายจ่าย</button>
+            <button type="button" class="btn btn-secondary text-advance" data-action="open-add-tx" data-type="advance">+ สำรองจ่าย</button>
             <button type="button" class="btn btn-secondary text-income" data-action="open-add-tx" data-type="income">+ รายรับ</button>
             <button type="button" class="btn btn-secondary text-savings" data-action="open-add-tx" data-type="savings">+ ออมเงิน</button>
             <button type="button" class="btn shiny-btn" data-action="open-transfer">
@@ -5095,6 +5657,26 @@ function renderDashboardView(container, state) {
         ${renderAccountMagicCard("TrueMoney", m.ch["TrueMoney"], "var(--color-transfer)")}
       </section>
 
+      ${
+        pendingAdvances.length > 0
+          ? `
+        <!-- Conditional Pending Advances Card -->
+        <section class="card advance-card blur-fade blur-fade-d2" aria-label="รอคนอื่นโอนคืน">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">รอคนอื่นโอนคืน</h2>
+              <p class="card-subtitle tabular-nums">${pendingAdvances.length} รายการค้างรับ · รวม ${formatTHB(m.pendingAdvanceTotal)}</p>
+            </div>
+            <span class="badge badge-advance tabular-nums">ค้างคืน ${formatTHB(m.pendingAdvanceTotal)}</span>
+          </div>
+          <div class="card-body">
+            ${pendingAdvances.map(renderPendingAdvanceRow).join("")}
+          </div>
+        </section>
+      `
+          : ""
+      }
+
       <!-- Row 3: Recent Transactions -->
       <section class="card blur-fade blur-fade-d3" aria-label="รายการล่าสุดสัปดาห์นี้">
         <div class="card-header">
@@ -5138,6 +5720,7 @@ const { CHANNELS, DEFAULT_CATEGORIES } = __require("src/core/schema.js");
 const {
   computeDailyBreakdown,
   filterAndSortTransactions,
+  getAdvanceSummary,
   getAllUniqueTransactions
 } = __require("src/core/finance.js");
 
@@ -5147,6 +5730,7 @@ const ICONS = {
   expense: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>`,
   savings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 5c-1.5 0-2.8 1.4-3 2-3.5-1.5-11-.3-11 5 0 1.8 0 3 2 4.5V20h4v-2h3v2h4v-4c1-.5 1.7-1 2-2h2v-4h-2c0-1-.5-1.5-1-2"/><path d="M2 9v1c0 1.1.9 2 2 2h1"/><path d="M16 11h.01"/></svg>`,
   transfer: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 3 4 4-4 4"/><path d="M3 7h18"/><path d="m7 21-4-4 4-4"/><path d="M21 17H3"/></svg>`,
+  advance: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6"/><path d="M22 11h-6"/></svg>`,
   edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
   copy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
   trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`,
@@ -5197,17 +5781,41 @@ function formatAmountText(tx) {
 
 function renderTxItemRow(tx, isCurrentWeek) {
   const isTransfer = tx.type === "transfer";
-  const title = isTransfer
-    ? `${esc(tx.fromChannel || tx.channel)} → ${esc(tx.toChannel)}`
-    : esc(tx.category || "อื่นๆ");
+  const isAdvance = tx.type === "advance";
+  let title = esc(tx.category || "อื่นๆ");
+  if (isTransfer) {
+    title = `${esc(tx.fromChannel || tx.channel)} → ${esc(tx.toChannel)}`;
+  } else if (isAdvance) {
+    title = tx.person ? `สำรองจ่าย · ${esc(tx.person)}` : "สำรองจ่าย";
+  }
   const channelLabel = isTransfer ? "โอนย้าย" : esc(tx.channel || "");
   const noteHtml = tx.note ? `<span>· ${esc(tx.note)}</span>` : "";
   const archiveBadge = isCurrentWeek
     ? ""
     : `<span class="badge badge-neutral" style="padding: 1px 7px; font-size: 0.68rem;">สัปดาห์เก่า</span>`;
 
+  let advBadge = "";
+  let advActions = "";
+  if (isAdvance) {
+    const sum = getAdvanceSummary(tx);
+    if (sum.status === "settled") {
+      advBadge = `<span class="badge badge-ok" style="padding: 1px 7px; font-size: 0.68rem;">คืนครบแล้ว</span>`;
+    } else if (sum.status === "partial") {
+      advBadge = `<span class="badge badge-advance" style="padding: 1px 7px; font-size: 0.68rem;">คืนแล้ว ${formatTHB(sum.settled)} · รอ ${formatTHB(sum.remaining)}</span>`;
+    } else {
+      advBadge = `<span class="badge badge-advance" style="padding: 1px 7px; font-size: 0.68rem;">รอคืน</span>`;
+    }
+    if (sum.remaining > 0) {
+      advActions = `
+        <button type="button" class="btn btn-primary btn-sm" data-action="repay-advance" data-id="${esc(tx.id)}">รับคืน</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-action="writeoff-advance" data-id="${esc(tx.id)}">ยกหนี้</button>
+      `;
+    }
+  }
+
   const actionsHtml = isCurrentWeek
     ? `
+      ${advActions}
       <button type="button" class="btn-icon btn-sm" data-action="edit-tx" data-id="${esc(tx.id)}" title="แก้ไข" aria-label="แก้ไขรายการ">
         ${ICONS.edit}
       </button>
@@ -5219,6 +5827,7 @@ function renderTxItemRow(tx, isCurrentWeek) {
       </button>
     `
     : `
+      ${advActions}
       <button type="button" class="btn btn-secondary btn-sm" data-action="dup-tx" data-id="${esc(tx.id)}" title="ทำซ้ำเข้าสัปดาห์ปัจจุบัน">
         ${ICONS.copy}
         <span>ทำซ้ำ</span>
@@ -5234,6 +5843,7 @@ function renderTxItemRow(tx, isCurrentWeek) {
           <div class="tx-meta">
             <span class="tabular-nums">${esc(formatShortDate(tx.date, true))}</span>
             <span>· ${channelLabel}</span>
+            ${advBadge}
             ${archiveBadge}
             ${noteHtml}
           </div>
@@ -5253,12 +5863,19 @@ function buildResultsRegionHTML(sourceTxs, currentIds, filters) {
   let incSum = 0;
   let expSum = 0;
   let savSum = 0;
+  let advSum = 0;
+  let advPendingSum = 0;
   for (const tx of filtered) {
     const amt = r2(tx.amount);
     if (tx.type === "income") incSum = r2(incSum + amt);
     else if (tx.type === "expense") expSum = r2(expSum + amt);
     else if (tx.type === "savings") savSum = r2(savSum + amt);
+    else if (tx.type === "advance") {
+      advSum = r2(advSum + amt);
+      advPendingSum = r2(advPendingSum + getAdvanceSummary(tx).remaining);
+    }
   }
+  const isAdvanceFilter = filters.type === "advance" || filters.type === "advance_pending";
 
   const hasActiveFilters =
     Boolean(filters.search) ||
@@ -5304,12 +5921,12 @@ function buildResultsRegionHTML(sourceTxs, currentIds, filters) {
           <div class="tabular-nums text-income" style="font-weight: 700; font-size: 1.05rem; margin-top: 2px;">${formatTHB(incSum)}</div>
         </div>
         <div class="card" style="padding: 12px 14px;">
-          <div class="text-muted" style="font-size: 0.74rem;">รวมรายจ่าย</div>
-          <div class="tabular-nums text-expense" style="font-weight: 700; font-size: 1.05rem; margin-top: 2px;">${formatTHB(expSum)}</div>
+          <div class="text-muted" style="font-size: 0.74rem;">${isAdvanceFilter ? "สำรองจ่ายรวม" : "รวมรายจ่าย"}</div>
+          <div class="tabular-nums ${isAdvanceFilter ? "text-advance" : "text-expense"}" style="font-weight: 700; font-size: 1.05rem; margin-top: 2px;">${formatTHB(isAdvanceFilter ? advSum : expSum)}</div>
         </div>
         <div class="card" style="padding: 12px 14px;">
-          <div class="text-muted" style="font-size: 0.74rem;">รวมออมเงิน</div>
-          <div class="tabular-nums text-savings" style="font-weight: 700; font-size: 1.05rem; margin-top: 2px;">${formatTHB(savSum)}</div>
+          <div class="text-muted" style="font-size: 0.74rem;">${isAdvanceFilter ? "ยังรอคืน" : "รวมออมเงิน"}</div>
+          <div class="tabular-nums ${isAdvanceFilter ? "text-advance" : "text-savings"}" style="font-weight: 700; font-size: 1.05rem; margin-top: 2px;">${formatTHB(isAdvanceFilter ? advPendingSum : savSum)}</div>
         </div>
       </div>
 
@@ -5489,9 +6106,11 @@ function renderTransactionsView(container, state, uiState = {}, _actions = {}) {
             />
           </div>
 
-          <select id="txTypeFilter" class="select select-sm" style="width: auto; min-width: 130px;" aria-label="กรองตามประเภท">
+          <select id="txTypeFilter" class="select select-sm" style="width: auto; min-width: 145px;" aria-label="กรองตามประเภท">
             <option value="All"${filters.type === "All" ? " selected" : ""}>ทุกประเภท</option>
             <option value="expense"${filters.type === "expense" ? " selected" : ""}>รายจ่าย</option>
+            <option value="advance"${filters.type === "advance" ? " selected" : ""}>สำรองจ่าย</option>
+            <option value="advance_pending"${filters.type === "advance_pending" ? " selected" : ""}>สำรองจ่าย (รอคืน)</option>
             <option value="income"${filters.type === "income" ? " selected" : ""}>รายรับ</option>
             <option value="savings"${filters.type === "savings" ? " selected" : ""}>ออมเงิน</option>
             <option value="transfer"${filters.type === "transfer" ? " selected" : ""}>โอนย้ายบัญชี</option>
@@ -6224,12 +6843,13 @@ const {
   toLocalISODate
 } = __require("src/core/utils.js");
 const { CHANNELS, DEFAULT_CATEGORIES, RECURRING_FREQUENCIES } = __require("src/core/schema.js");
-const { computeMetrics } = __require("src/core/finance.js");
+const { computeMetrics, getAdvanceSummary } = __require("src/core/finance.js");
 const { FREQUENCY_LABELS } = __require("src/features/recurring.js");
 const { closeModal, openModal } = __require("src/ui/dom.js");
 
 const REGULAR_TYPE_OPTIONS = [
   { value: "expense", label: "รายจ่าย" },
+  { value: "advance", label: "สำรองจ่าย" },
   { value: "income", label: "รายรับ" },
   { value: "savings", label: "ออมเงิน" }
 ];
@@ -6302,8 +6922,10 @@ function openTransactionModal(
   const initialAmount = isEdit && Number(tx?.amount) > 0 ? String(tx.amount) : "";
   const initialNote = isEdit ? String(tx?.note || "") : "";
   const initialCategory = isEdit ? String(tx?.category || "") : "";
+  const initialPerson = isEdit ? String(tx?.person || "") : "";
+  const isAdvanceLockedType = isEdit && tx?.type === "advance" && getAdvanceSummary(tx).settled > 0;
 
-  const categories = getCategoryList(state, activeType, initialCategory);
+  const categories = getCategoryList(state, activeType === "advance" ? "expense" : activeType, initialCategory);
 
   const html = `
     ${renderModalHeader(isEdit ? "แก้ไขรายการ" : "เพิ่มรายการใหม่")}
@@ -6318,6 +6940,7 @@ function openTransactionModal(
                   type="button"
                   class="seg-btn ${activeType === opt.value ? "active" : ""}"
                   data-tx-type="${esc(opt.value)}"
+                  ${isAdvanceLockedType && opt.value !== "advance" ? "disabled title=\"รายการที่มีการรับคืน/ยกหนี้แล้วไม่สามารถเปลี่ยนประเภทได้\"" : ""}
                 >${esc(opt.label)}</button>
               `
             ).join("")}
@@ -6365,7 +6988,7 @@ function openTransactionModal(
             </select>
           </div>
 
-          <div class="field">
+          <div id="txCategoryField" class="field"${activeType === "advance" ? " hidden" : ""}>
             <div class="row-between">
               <label class="field-label" for="txCategoryInput">หมวดหมู่</label>
               <button type="button" id="toggleAddCategoryBtn" class="btn btn-ghost btn-sm" style="height: auto; padding: 2px 6px; font-size: 0.75rem;">
@@ -6382,6 +7005,17 @@ function openTransactionModal(
             </select>
           </div>
 
+          <div id="txPersonField" class="field"${activeType !== "advance" ? " hidden" : ""}>
+            <label class="field-label" for="txPersonInput">ชื่อคน / กลุ่ม (ไม่บังคับ)</label>
+            <input
+              id="txPersonInput"
+              type="text"
+              class="input"
+              placeholder="เช่น พี่เอ, เพื่อนออฟฟิศ..."
+              value="${esc(initialPerson)}"
+            />
+          </div>
+
           <div id="inlineCategoryBox" class="field full" hidden>
             <label class="field-label" for="inlineCategoryInput">ชื่อหมวดหมู่ใหม่</label>
             <div class="form-row">
@@ -6396,6 +7030,46 @@ function openTransactionModal(
               <button type="button" id="cancelAddCategoryBtn" class="btn btn-ghost btn-sm">ยกเลิก</button>
             </div>
           </div>
+
+          ${
+            !isEdit
+              ? `
+            <div id="txSplitBox" class="field full split-box"${activeType !== "expense" ? " hidden" : ""}>
+              <label class="split-toggle-label">
+                <input type="checkbox" id="txSplitToggle" />
+                <span>มีส่วนสำรองจ่ายให้คนอื่นด้วย (แยกบิล)</span>
+              </label>
+              <div id="txSplitInputs" class="form-grid" style="margin-top: 10px;" hidden>
+                <div class="field">
+                  <label class="field-label" for="txSplitAdvanceInput">ส่วนที่ออกให้คนอื่น (บาท)</label>
+                  <div class="input-group">
+                    <span class="input-prefix">฿</span>
+                    <input
+                      id="txSplitAdvanceInput"
+                      type="number"
+                      step="0.01"
+                      min="0.01"
+                      inputmode="decimal"
+                      class="input tabular-nums"
+                      placeholder="0.00"
+                    />
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="txSplitPersonInput">ชื่อคน / กลุ่ม (ไม่บังคับ)</label>
+                  <input
+                    id="txSplitPersonInput"
+                    type="text"
+                    class="input"
+                    placeholder="เช่น เพื่อน, พี่เอ..."
+                  />
+                </div>
+                <div id="txSplitSummaryLine" class="field full split-summary-line tabular-nums"></div>
+              </div>
+            </div>
+          `
+              : ""
+          }
 
           <div class="field full">
             <label class="field-label" for="txNoteInput">บันทึกเพิ่มเติม (ไม่บังคับ)</label>
@@ -6429,7 +7103,16 @@ function openTransactionModal(
   const amountInput = dialog.querySelector("#txAmountInput");
   const dateInput = dialog.querySelector("#txDateInput");
   const channelInput = dialog.querySelector("#txChannelInput");
+  const categoryField = dialog.querySelector("#txCategoryField");
   const categorySelect = dialog.querySelector("#txCategoryInput");
+  const personField = dialog.querySelector("#txPersonField");
+  const personInput = dialog.querySelector("#txPersonInput");
+  const splitBox = dialog.querySelector("#txSplitBox");
+  const splitToggle = dialog.querySelector("#txSplitToggle");
+  const splitInputs = dialog.querySelector("#txSplitInputs");
+  const splitAdvanceInput = dialog.querySelector("#txSplitAdvanceInput");
+  const splitPersonInput = dialog.querySelector("#txSplitPersonInput");
+  const splitSummaryLine = dialog.querySelector("#txSplitSummaryLine");
   const noteInput = dialog.querySelector("#txNoteInput");
   const errorEl = dialog.querySelector("#txModalError");
   const submitBtn = dialog.querySelector("#txSubmitBtn");
@@ -6440,7 +7123,38 @@ function openTransactionModal(
   const confirmCatBtn = dialog.querySelector("#confirmAddCategoryBtn");
   const cancelCatBtn = dialog.querySelector("#cancelAddCategoryBtn");
 
+  const updateSplitSummary = () => {
+    if (!splitSummaryLine) return;
+    const total = r2(amountInput.value);
+    const adv = r2(splitAdvanceInput?.value);
+    if (!(total > 0) || !(adv > 0)) {
+      splitSummaryLine.textContent = "กรอกยอดรวมและส่วนที่ออกให้คนอื่นเพื่อดูการแยกบิล";
+      return;
+    }
+    if (adv >= total) {
+      splitSummaryLine.innerHTML = `<span class="text-expense">ส่วนที่ออกให้คนอื่นต้องน้อยกว่ายอดรวม (${formatTHB(total)})</span>`;
+      return;
+    }
+    const own = r2(total - adv);
+    splitSummaryLine.innerHTML = `รายจ่ายของคุณ <strong class="text-expense">${formatTHB(own)}</strong> · สำรองจ่าย <strong class="text-advance">${formatTHB(adv)}</strong>`;
+  };
+
+  const syncTypeVisibility = () => {
+    const isAdv = activeType === "advance";
+    if (categoryField) categoryField.hidden = isAdv;
+    if (personField) personField.hidden = !isAdv;
+    if (isAdv && inlineCatBox) inlineCatBox.hidden = true;
+    if (splitBox) {
+      splitBox.hidden = activeType !== "expense";
+      if (activeType !== "expense" && splitToggle) {
+        splitToggle.checked = false;
+        if (splitInputs) splitInputs.hidden = true;
+      }
+    }
+  };
+
   const repopulateCategories = (preferName = "") => {
+    if (activeType === "advance") return;
     const list = getCategoryList(state, activeType, preferName);
     categorySelect.innerHTML = list
       .map(
@@ -6451,14 +7165,27 @@ function openTransactionModal(
 
   typeBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
+      if (btn.disabled) return;
       const nextType = btn.getAttribute("data-tx-type");
       if (!validTypes.includes(nextType) || nextType === activeType) return;
       activeType = nextType;
       typeBtns.forEach((b) => b.classList.toggle("active", b === btn));
+      syncTypeVisibility();
       repopulateCategories(isEdit && tx?.type === activeType ? tx.category : "");
       showInlineError(errorEl, "");
     });
   });
+
+  splitToggle?.addEventListener("change", () => {
+    if (splitInputs) splitInputs.hidden = !splitToggle.checked;
+    if (splitToggle.checked) {
+      updateSplitSummary();
+      splitAdvanceInput?.focus();
+    }
+  });
+
+  amountInput?.addEventListener("input", updateSplitSummary);
+  splitAdvanceInput?.addEventListener("input", updateSplitSummary);
 
   toggleCatBtn?.addEventListener("click", () => {
     inlineCatBox.hidden = !inlineCatBox.hidden;
@@ -6517,9 +7244,54 @@ function openTransactionModal(
       dateInput.focus();
       return;
     }
+
+    if (activeType === "advance") {
+      const person = String(personInput?.value || "").trim();
+      showInlineError(errorEl, "");
+      await runWithBusy(submitBtn, async () => {
+        const result = await onSubmit?.({
+          type: "advance",
+          amount,
+          date,
+          channel,
+          category: "สำรองจ่าย",
+          person,
+          note
+        });
+        if (result !== false) closeModal();
+      });
+      return;
+    }
+
     if (!category) {
       showInlineError(errorEl, "กรุณาเลือกหมวดหมู่");
       categorySelect.focus();
+      return;
+    }
+
+    if (!isEdit && activeType === "expense" && splitToggle?.checked) {
+      const advAmount = r2(splitAdvanceInput?.value);
+      if (!Number.isFinite(advAmount) || advAmount <= 0 || advAmount >= amount) {
+        showInlineError(errorEl, "กรุณาระบุส่วนที่ออกให้คนอื่นมากกว่า 0 และน้อยกว่ายอดรวม");
+        splitAdvanceInput?.focus();
+        return;
+      }
+      const splitPerson = String(splitPersonInput?.value || "").trim();
+      showInlineError(errorEl, "");
+      await runWithBusy(submitBtn, async () => {
+        const result = await onSubmit?.({
+          isSplit: true,
+          totalAmount: amount,
+          ownAmount: r2(amount - advAmount),
+          advanceAmount: advAmount,
+          date,
+          channel,
+          category,
+          person: splitPerson,
+          note
+        });
+        if (result !== false) closeModal();
+      });
       return;
     }
 
@@ -7959,6 +8731,259 @@ function openWeeklyCapModal(state, onSave) {
   return dialog;
 }
 
+/**
+ * Open the Repay Advance modal (supports full or partial repayment into a chosen channel).
+ */
+function openRepayAdvanceModal(_state, pendingItem, { onSubmit } = {}) {
+  const tx = pendingItem?.tx;
+  const summary = pendingItem?.summary || getAdvanceSummary(tx);
+  if (!tx) return null;
+
+  const todayISO = toLocalISODate(new Date());
+  const personTitle = tx.person ? `รับเงินคืนจาก ${tx.person}` : "รับเงินคืนสำรองจ่าย";
+
+  const html = `
+    ${renderModalHeader(personTitle)}
+    <form id="repayAdvanceForm" novalidate>
+      <div class="modal-body stack-md">
+        <div class="split-box stack-xs">
+          <div class="row-between">
+            <span class="text-secondary" style="font-size: 0.84rem;">ยอดสำรองจ่ายเดิม</span>
+            <strong class="tabular-nums">${formatTHB(summary.amount)}</strong>
+          </div>
+          ${
+            summary.settled > 0
+              ? `
+            <div class="row-between">
+              <span class="text-secondary" style="font-size: 0.84rem;">คืน/ตัดยอดแล้ว</span>
+              <strong class="tabular-nums text-income">${formatTHB(summary.settled)}</strong>
+            </div>
+          `
+              : ""
+          }
+          <div class="row-between">
+            <span class="text-secondary" style="font-size: 0.84rem;">คงค้างรอคืน</span>
+            <strong class="tabular-nums text-advance">${formatTHB(summary.remaining)}</strong>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label class="field-label" for="repayAmountInput">จำนวนเงินที่รับคืน (บาท)</label>
+            <div class="input-group">
+              <span class="input-prefix">฿</span>
+              <input
+                id="repayAmountInput"
+                type="number"
+                step="0.01"
+                min="0.01"
+                max="${esc(String(summary.remaining))}"
+                inputmode="decimal"
+                class="input tabular-nums"
+                value="${esc(String(summary.remaining))}"
+                required
+                autofocus
+              />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="repayDateInput">วันที่รับคืน</label>
+            <input
+              id="repayDateInput"
+              type="date"
+              class="input tabular-nums"
+              value="${esc(todayISO)}"
+              required
+            />
+          </div>
+
+          <div class="field full">
+            <label class="field-label" for="repayChannelInput">เข้าบัญชี / ช่องทาง</label>
+            <select id="repayChannelInput" class="select">
+              ${CHANNELS.map(
+                (ch) => `<option value="${esc(ch)}"${tx.channel === ch ? " selected" : ""}>${esc(ch)}</option>`
+              ).join("")}
+            </select>
+          </div>
+
+          <div class="field full">
+            <label class="field-label" for="repayNoteInput">บันทึกเพิ่มเติม (ไม่บังคับ)</label>
+            <input
+              id="repayNoteInput"
+              type="text"
+              class="input"
+              placeholder="เช่น โอนคืนงวดแรก..."
+            />
+          </div>
+        </div>
+
+        <div id="repayModalError" class="field-error" role="alert" hidden></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-modal-close>ยกเลิก</button>
+        <button type="submit" id="repaySubmitBtn" class="btn btn-primary">ยืนยันรับเงินคืน</button>
+      </div>
+    </form>
+  `;
+
+  const dialog = openModal(html, { size: "sm" });
+  if (!dialog) return null;
+
+  const form = dialog.querySelector("#repayAdvanceForm");
+  const amountInput = dialog.querySelector("#repayAmountInput");
+  const dateInput = dialog.querySelector("#repayDateInput");
+  const channelInput = dialog.querySelector("#repayChannelInput");
+  const noteInput = dialog.querySelector("#repayNoteInput");
+  const errorEl = dialog.querySelector("#repayModalError");
+  const submitBtn = dialog.querySelector("#repaySubmitBtn");
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const amount = r2(amountInput.value);
+    const date = String(dateInput.value || "").trim();
+    const channel = channelInput.value;
+    const note = String(noteInput.value || "").trim();
+
+    if (!Number.isFinite(amount) || amount <= 0 || amount > summary.remaining) {
+      showInlineError(errorEl, `กรุณาระบุจำนวนเงินระหว่าง ฿0.01 – ${formatTHB(summary.remaining)}`);
+      amountInput.focus();
+      return;
+    }
+    if (!ISO_RE.test(date)) {
+      showInlineError(errorEl, "กรุณาเลือกวันที่ให้ถูกต้อง");
+      dateInput.focus();
+      return;
+    }
+
+    showInlineError(errorEl, "");
+    await runWithBusy(submitBtn, async () => {
+      const res = await onSubmit?.({ amount, date, channel, note });
+      if (res !== false) closeModal();
+    });
+  });
+
+  return dialog;
+}
+
+/**
+ * Open the Write-Off Advance modal (convert unpaid advance into a real expense without deducting cash twice).
+ */
+function openWriteOffAdvanceModal(state, pendingItem, { onSubmit } = {}) {
+  const tx = pendingItem?.tx;
+  const summary = pendingItem?.summary || getAdvanceSummary(tx);
+  if (!tx) return null;
+
+  const todayISO = toLocalISODate(new Date());
+  const categories = getCategoryList(state, "expense");
+
+  const html = `
+    ${renderModalHeader("ยกหนี้ / เปลี่ยนเป็นรายจ่ายจริง")}
+    <form id="writeOffAdvanceForm" novalidate>
+      <div class="modal-body stack-md">
+        <p class="text-secondary" style="font-size: 0.85rem; margin: 0;">
+          ระบบจะสร้างรายการ <strong>รายจ่าย</strong> เข้าหมวดหมู่ที่เลือกโดย <strong>ไม่หักเงินสดในบัญชีซ้ำ</strong> (เพราะเงินออกจากบัญชีไปแล้วตอนสำรองจ่าย)
+        </p>
+
+        <div class="form-grid">
+          <div class="field">
+            <label class="field-label" for="woAmountInput">จำนวนเงินที่ยกหนี้ (บาท)</label>
+            <div class="input-group">
+              <span class="input-prefix">฿</span>
+              <input
+                id="woAmountInput"
+                type="number"
+                step="0.01"
+                min="0.01"
+                max="${esc(String(summary.remaining))}"
+                inputmode="decimal"
+                class="input tabular-nums"
+                value="${esc(String(summary.remaining))}"
+                required
+                autofocus
+              />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="woDateInput">วันที่บันทึกเป็นรายจ่าย</label>
+            <input
+              id="woDateInput"
+              type="date"
+              class="input tabular-nums"
+              value="${esc(todayISO)}"
+              required
+            />
+          </div>
+
+          <div class="field full">
+            <label class="field-label" for="woCategoryInput">หมวดหมู่รายจ่าย</label>
+            <select id="woCategoryInput" class="select">
+              ${categories.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("")}
+            </select>
+          </div>
+
+          <div class="field full">
+            <label class="field-label" for="woNoteInput">หมายเหตุ (ไม่บังคับ)</label>
+            <input
+              id="woNoteInput"
+              type="text"
+              class="input"
+              placeholder="เช่น เลี้ยงเพื่อนแทน..."
+            />
+          </div>
+        </div>
+
+        <div id="woModalError" class="field-error" role="alert" hidden></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-modal-close>ยกเลิก</button>
+        <button type="submit" id="woSubmitBtn" class="btn btn-primary">ยืนยันเปลี่ยนเป็นรายจ่าย</button>
+      </div>
+    </form>
+  `;
+
+  const dialog = openModal(html, { size: "sm" });
+  if (!dialog) return null;
+
+  const form = dialog.querySelector("#writeOffAdvanceForm");
+  const amountInput = dialog.querySelector("#woAmountInput");
+  const dateInput = dialog.querySelector("#woDateInput");
+  const categoryInput = dialog.querySelector("#woCategoryInput");
+  const noteInput = dialog.querySelector("#woNoteInput");
+  const errorEl = dialog.querySelector("#woModalError");
+  const submitBtn = dialog.querySelector("#woSubmitBtn");
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const amount = r2(amountInput.value);
+    const date = String(dateInput.value || "").trim();
+    const category = String(categoryInput.value || "").trim();
+    const note = String(noteInput.value || "").trim();
+
+    if (!Number.isFinite(amount) || amount <= 0 || amount > summary.remaining) {
+      showInlineError(errorEl, `กรุณาระบุจำนวนเงินระหว่าง ฿0.01 – ${formatTHB(summary.remaining)}`);
+      amountInput.focus();
+      return;
+    }
+    if (!ISO_RE.test(date)) {
+      showInlineError(errorEl, "กรุณาเลือกวันที่ให้ถูกต้อง");
+      dateInput.focus();
+      return;
+    }
+
+    showInlineError(errorEl, "");
+    await runWithBusy(submitBtn, async () => {
+      const res = await onSubmit?.({ amount, date, category, note });
+      if (res !== false) closeModal();
+    });
+  });
+
+  return dialog;
+}
+
 exports.openTransactionModal = openTransactionModal;
 exports.openTransferModal = openTransferModal;
 exports.openQuickAmountsModal = openQuickAmountsModal;
@@ -7971,6 +8996,8 @@ exports.openGoalContributeModal = openGoalContributeModal;
 exports.openRecurringModal = openRecurringModal;
 exports.openCategoryBudgetModal = openCategoryBudgetModal;
 exports.openWeeklyCapModal = openWeeklyCapModal;
+exports.openRepayAdvanceModal = openRepayAdvanceModal;
+exports.openWriteOffAdvanceModal = openWriteOffAdvanceModal;
     },
     "src/app.js": function (exports, __require) {
 const {
@@ -7982,13 +9009,18 @@ const {
 } = __require("src/core/utils.js");
 const { freshState, sanitizeState } = __require("src/core/schema.js");
 const {
+  addSplitExpenseWithAdvance,
   addTransaction,
   addTransfer,
   deleteTransaction,
   duplicateTransaction,
   filterAndSortTransactions,
+  findAdvanceInState,
+  getAdvanceSummary,
   getAllUniqueTransactions,
-  updateTransaction
+  repayAdvance,
+  updateTransaction,
+  writeOffAdvance
 } = __require("src/core/finance.js");
 const {
   advanceOneWeek,
@@ -8018,12 +9050,14 @@ const { renderSettingsView } = __require("src/ui/settingsView.js");
 const {
   openCumulativeSavingsModal,
   openQuickAmountsModal,
+  openRepayAdvanceModal,
   openRolloverEditModal,
   openSyncModal,
   openTransactionModal,
   openTransferModal,
   openWeekDetailModal,
-  openWeeklyCapModal
+  openWeeklyCapModal,
+  openWriteOffAdvanceModal
 } = __require("src/ui/modals.js");
 
 const VIEW_TITLES = {
@@ -8209,6 +9243,19 @@ function openAddTxFlow(defaultType = "expense") {
     defaultType,
     onAddCategory: (type, name) => addCategoryToState(type, name),
     onSubmit: (payload) => {
+      if (payload?.isSplit) {
+        const res = addSplitExpenseWithAdvance(state, payload);
+        if (!res) {
+          showToast("ข้อมูลรายการแยกบิลไม่ถูกต้อง", "error");
+          return false;
+        }
+        persistAndRender();
+        showToast(
+          `บันทึกรายจ่าย ${formatTHB(res.expenseTx.amount)} + สำรองจ่าย ${formatTHB(res.advanceTx.amount)} แล้ว`,
+          "success"
+        );
+        return true;
+      }
       const created = addTransaction(state, payload);
       if (!created) {
         showToast("ข้อมูลรายการไม่ถูกต้อง", "error");
@@ -8290,6 +9337,63 @@ async function handleActionClick(el) {
     }
     case "open-transfer": {
       openTransferFlow();
+      break;
+    }
+    case "repay-advance": {
+      const id = el.getAttribute("data-id");
+      const found = findAdvanceInState(state, id);
+      if (!found?.tx) {
+        showToast("ไม่พบรายการสำรองจ่าย", "warning");
+        break;
+      }
+      const summary = getAdvanceSummary(found.tx);
+      if (summary.remaining <= 0) {
+        showToast("รายการนี้คืนครบแล้ว", "info");
+        break;
+      }
+      openRepayAdvanceModal(state, { ...found, summary }, {
+        onSubmit: (payload) => {
+          const res = repayAdvance(state, id, payload);
+          if (!res) {
+            showToast("ไม่สามารถบันทึกรับเงินคืนได้", "error");
+            return false;
+          }
+          persistAndRender();
+          showToast(
+            res.summary.remaining <= 0
+              ? `รับคืนครบ ${formatTHB(payload.amount)} เข้า ${payload.channel} แล้ว`
+              : `รับคืนบางส่วน ${formatTHB(payload.amount)} (รอคืนอีก ${formatTHB(res.summary.remaining)})`,
+            "success"
+          );
+          return true;
+        }
+      });
+      break;
+    }
+    case "writeoff-advance": {
+      const id = el.getAttribute("data-id");
+      const found = findAdvanceInState(state, id);
+      if (!found?.tx) {
+        showToast("ไม่พบรายการสำรองจ่าย", "warning");
+        break;
+      }
+      const summary = getAdvanceSummary(found.tx);
+      if (summary.remaining <= 0) {
+        showToast("รายการนี้ไม่มีคงค้างแล้ว", "info");
+        break;
+      }
+      openWriteOffAdvanceModal(state, { ...found, summary }, {
+        onSubmit: (payload) => {
+          const res = writeOffAdvance(state, id, payload);
+          if (!res) {
+            showToast("ไม่สามารถยกหนี้เป็นรายจ่ายได้", "error");
+            return false;
+          }
+          persistAndRender();
+          showToast(`เปลี่ยนยอด ${formatTHB(payload.amount)} เป็นรายจ่ายจริงแล้ว`, "success");
+          return true;
+        }
+      });
       break;
     }
     case "open-weekly-cap": {
