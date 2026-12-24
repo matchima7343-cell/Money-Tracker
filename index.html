@@ -895,6 +895,19 @@ h1, h2, h3, h4, p {
   filter: brightness(1.06);
 }
 
+.btn-xs {
+  height: 28px;
+  padding: 0 9px;
+  font-size: 0.76rem;
+  gap: 5px;
+  border-radius: var(--radius-xs);
+}
+
+.btn-xs svg {
+  width: 13px;
+  height: 13px;
+}
+
 .btn-sm {
   height: 32px;
   padding: 0 10px;
@@ -932,7 +945,20 @@ h1, h2, h3, h4, p {
   color: var(--text-primary);
 }
 
-.btn-icon.btn-sm {
+.btn-icon.btn-xs {
+  height: 28px;
+  padding: 0 9px;
+  font-size: 0.76rem;
+  gap: 5px;
+  border-radius: var(--radius-xs);
+}
+
+.btn-xs svg {
+  width: 13px;
+  height: 13px;
+}
+
+.btn-sm {
   width: 30px;
   height: 30px;
 }
@@ -2651,6 +2677,370 @@ h1, h2, h3, h4, p {
   }
 }
 
+/* --------------------------------------------------------------------------
+   MAKE Monthly & Weekly Checklist Card
+   -------------------------------------------------------------------------- */
+.cl-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cl-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.cl-header-title-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cl-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cl-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.cl-month-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+}
+
+.cl-month-nav .btn-icon.btn-sm {
+  width: 26px;
+  height: 26px;
+  border: none;
+  background: transparent;
+}
+
+.cl-month-nav .btn-icon.btn-sm svg {
+  width: 15px;
+  height: 15px;
+}
+
+.cl-month-label {
+  padding: 0 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.cl-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.cl-stat-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+}
+
+.cl-stat-saving {
+  background: linear-gradient(135deg, var(--savings-soft), var(--bg-surface-2) 70%);
+  border-color: rgba(139, 92, 246, 0.24);
+}
+
+.cl-stat-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.cl-stat-val {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.25;
+}
+
+.cl-stat-total {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.cl-stat-sub {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.cl-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.cl-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cl-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cl-section-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.cl-section-desc {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.cl-weeks-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cl-week-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface-2);
+  border: 1px solid var(--border-subtle);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.cl-week-card:hover {
+  border-color: var(--border-default);
+}
+
+.cl-week-card.is-done {
+  background-color: var(--income-soft);
+  border-color: rgba(16, 185, 129, 0.25);
+}
+
+.cl-week-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.cl-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface-2);
+  overflow: hidden;
+}
+
+.cl-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 13px;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background-color var(--transition-fast);
+  flex-wrap: wrap;
+}
+
+.cl-row:last-child {
+  border-bottom: none;
+}
+
+.cl-row:hover {
+  background-color: var(--bg-hover);
+}
+
+.cl-row.is-done .cl-item-title {
+  text-decoration: line-through;
+  color: var(--text-secondary);
+}
+
+.cl-row-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.cl-row-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.cl-check-btn {
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  padding: 0;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+}
+
+.cl-check-btn svg {
+  width: 13px;
+  height: 13px;
+}
+
+.cl-check-btn:hover {
+  border-color: var(--color-income);
+}
+
+.cl-check-btn.checked {
+  background-color: var(--color-income);
+  border-color: var(--color-income);
+  color: #ffffff;
+}
+
+.cl-check-btn.cl-check-saving {
+  color: var(--savings-text);
+  border-color: rgba(139, 92, 246, 0.45);
+}
+
+.cl-check-btn.cl-check-saving.checked {
+  background-color: var(--color-savings);
+  border-color: var(--color-savings);
+  color: #ffffff;
+}
+
+.cl-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cl-item-title-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.cl-item-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.cl-item-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.cl-item-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.cl-amount {
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.cl-empty-skincare {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 13px;
+  font-size: 0.8rem;
+  flex-wrap: wrap;
+  background-color: rgba(139, 92, 246, 0.04);
+}
+
+.cl-saving-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(139, 92, 246, 0.28);
+  background: linear-gradient(135deg, var(--savings-soft), var(--bg-surface-2) 78%);
+  flex-wrap: wrap;
+}
+
+.cl-saving-banner.is-locked {
+  border-color: var(--color-savings);
+}
+
+@media (max-width: 820px) {
+  .cl-summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cl-weeks-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .cl-week-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .cl-week-card .cl-item-actions {
+    justify-content: flex-end;
+  }
+}
+
   </style>
   <script>
     (function () {
@@ -2950,6 +3340,109 @@ const DEFAULT_CATEGORIES = {
 };
 
 const RECURRING_FREQUENCIES = ["daily", "weekly", "biweekly", "monthly"];
+const MONTH_KEY_RE = /^\d{4}-\d{2}$/;
+
+const DEFAULT_CHECKLIST_CONFIG = {
+  weeklyIncome: 2000,
+  weeklyMakeTransfer: 600,
+  monthlyQuotaCap: 1100,
+  defaultBills: {
+    net: 200,
+    ai: 200,
+    yt: 67,
+    ytFull: 400
+  }
+};
+
+/** Create a clean default MAKE checklist state object. */
+function freshChecklistState() {
+  return {
+    collapsed: false,
+    config: JSON.parse(JSON.stringify(DEFAULT_CHECKLIST_CONFIG)),
+    months: {}
+  };
+}
+
+/** Validate and normalize a MAKE checklist month record. */
+function sanitizeChecklistMonth(raw, config = DEFAULT_CHECKLIST_CONFIG) {
+  const defBills = config?.defaultBills || DEFAULT_CHECKLIST_CONFIG.defaultBills;
+  const src = raw && typeof raw === "object" ? raw : {};
+  const rawWeeks = Array.isArray(src.weeks) ? src.weeks : [];
+  const weeks = [0, 1, 2, 3, 4].map((i) => Boolean(rawWeeks[i]));
+
+  const normBill = (key, fallbackAmt) => {
+    const b = src.bills && typeof src.bills === "object" ? src.bills[key] : null;
+    const amt = Number(b?.amount);
+    return {
+      checked: Boolean(b?.checked),
+      amount: Number.isFinite(amt) && amt >= 0 ? r2(amt) : r2(fallbackAmt)
+    };
+  };
+
+  const skincare = Array.isArray(src.skincare)
+    ? src.skincare
+        .filter((item) => item && typeof item === "object" && Number(item.amount) > 0)
+        .map((item, idx) => ({
+          id: String(item.id || uid(`skin_${idx}`)),
+          label: String(item.label || "Skincare").trim() || "Skincare",
+          amount: r2(item.amount),
+          date: ISO_RE.test(item.date || "") ? item.date : "",
+          checked: item.checked !== false
+        }))
+    : [];
+
+  const savingOverride = Number(src.savingAmountOverride);
+
+  return {
+    hasWeek5: Boolean(src.hasWeek5),
+    weeks,
+    bills: {
+      net: normBill("net", defBills.net),
+      ai: normBill("ai", defBills.ai),
+      yt: normBill("yt", defBills.yt)
+    },
+    skincare,
+    savingLocked: Boolean(src.savingLocked),
+    ...(Number.isFinite(savingOverride) && savingOverride >= 0
+      ? { savingAmountOverride: r2(savingOverride) }
+      : {})
+  };
+}
+
+/** Validate and normalize the full MAKE checklist state slice. */
+function sanitizeChecklist(raw) {
+  const base = freshChecklistState();
+  if (!raw || typeof raw !== "object") return base;
+
+  base.collapsed = Boolean(raw.collapsed);
+
+  if (raw.config && typeof raw.config === "object") {
+    const c = raw.config;
+    if (Number(c.weeklyIncome) > 0) base.config.weeklyIncome = r2(c.weeklyIncome);
+    if (Number.isFinite(Number(c.weeklyMakeTransfer)) && Number(c.weeklyMakeTransfer) >= 0) {
+      base.config.weeklyMakeTransfer = r2(c.weeklyMakeTransfer);
+    }
+    if (Number(c.monthlyQuotaCap) > 0) base.config.monthlyQuotaCap = r2(c.monthlyQuotaCap);
+    if (c.defaultBills && typeof c.defaultBills === "object") {
+      for (const k of ["net", "ai", "yt", "ytFull"]) {
+        const v = Number(c.defaultBills[k]);
+        if (Number.isFinite(v) && v >= 0) {
+          base.config.defaultBills[k] = r2(v);
+        }
+      }
+    }
+  }
+
+  if (raw.months && typeof raw.months === "object") {
+    for (const [ym, mVal] of Object.entries(raw.months)) {
+      if (MONTH_KEY_RE.test(ym)) {
+        base.months[ym] = sanitizeChecklistMonth(mVal, base.config);
+      }
+    }
+  }
+
+  return base;
+}
 
 /** Create a clean default v4 state object. */
 function freshState(refDate) {
@@ -2971,6 +3464,7 @@ function freshState(refDate) {
     cumulativeSavings: 0,
     goals: [],
     recurring: [],
+    checklist: freshChecklistState(),
     updatedAt: 0
   };
 }
@@ -2984,6 +3478,7 @@ function sanitizeTransaction(t, idx = 0) {
   if (t.recurringId) baseExtras.recurringId = String(t.recurringId);
   if (t.recurringKey) baseExtras.recurringKey = String(t.recurringKey);
   if (t.goalId) baseExtras.goalId = String(t.goalId);
+  if (t.checklistKey) baseExtras.checklistKey = String(t.checklistKey);
 
   if (t.type === "transfer") {
     const fromCh = CHANNELS.includes(t.fromChannel)
@@ -3057,9 +3552,12 @@ function sanitizeTransaction(t, idx = 0) {
   }
 
   if (!["income", "expense", "savings"].includes(t.type)) return null;
-  if (t.type === "expense") {
+  if (t.type === "expense" || t.type === "savings") {
     if (t.cashAlreadyDeducted === true) baseExtras.cashAlreadyDeducted = true;
+  }
+  if (t.type === "expense") {
     if (t.fromAdvanceId) baseExtras.fromAdvanceId = String(t.fromAdvanceId);
+    if (t.isMakeAllocation === true) baseExtras.isMakeAllocation = true;
   }
   return {
     id: String(t.id || `tx_imp_${idx}_${Date.now()}`),
@@ -3240,6 +3738,7 @@ function sanitizeState(p, refDate) {
   if (Array.isArray(p.recurring)) {
     s.recurring = p.recurring.map((r, i) => sanitizeRecurring(r, i)).filter(Boolean);
   }
+  s.checklist = sanitizeChecklist(p.checklist);
 
   s.schemaVersion = SCHEMA_VERSION;
   s.updatedAt = Number(p.updatedAt) || 0;
@@ -3252,6 +3751,9 @@ function migrateLegacyState(legacyPayload, refDate) {
   return sanitizeState(src, refDate);
 }
 
+exports.freshChecklistState = freshChecklistState;
+exports.sanitizeChecklistMonth = sanitizeChecklistMonth;
+exports.sanitizeChecklist = sanitizeChecklist;
 exports.freshState = freshState;
 exports.sanitizeTransaction = sanitizeTransaction;
 exports.sanitizeHistoryItem = sanitizeHistoryItem;
@@ -3272,6 +3774,8 @@ exports.SYNC_KEY = SYNC_KEY;
 exports.GIST_FILENAME = GIST_FILENAME;
 exports.DEFAULT_CATEGORIES = DEFAULT_CATEGORIES;
 exports.RECURRING_FREQUENCIES = RECURRING_FREQUENCIES;
+exports.MONTH_KEY_RE = MONTH_KEY_RE;
+exports.DEFAULT_CHECKLIST_CONFIG = DEFAULT_CHECKLIST_CONFIG;
     },
     "src/core/finance.js": function (exports, __require) {
 const {
@@ -3384,7 +3888,9 @@ function computeMetrics(
       inc: 0,
       exp: 0,
       cashExp: 0,
+      makeAlloc: 0,
       sav: 0,
+      cashSav: 0,
       trIn: 0,
       trOut: 0,
       advOut: 0,
@@ -3396,7 +3902,9 @@ function computeMetrics(
   let extraIncome = 0;
   let expense = 0;
   let cashExpense = 0;
+  let makeAllocation = 0;
   let savings = 0;
+  let cashSavings = 0;
   let advanceOut = 0;
   let advanceRepaid = 0;
   let incCount = 0;
@@ -3432,11 +3940,19 @@ function computeMetrics(
       if (!tx.cashAlreadyDeducted) {
         cashExpense = r2(cashExpense + amt);
         if (ch[tx.channel]) ch[tx.channel].cashExp = r2(ch[tx.channel].cashExp + amt);
+        if (tx.isMakeAllocation) {
+          makeAllocation = r2(makeAllocation + amt);
+          if (ch[tx.channel]) ch[tx.channel].makeAlloc = r2(ch[tx.channel].makeAlloc + amt);
+        }
       }
     } else if (tx.type === "savings") {
       savings = r2(savings + amt);
       savCount++;
       if (ch[tx.channel]) ch[tx.channel].sav = r2(ch[tx.channel].sav + amt);
+      if (!tx.cashAlreadyDeducted) {
+        cashSavings = r2(cashSavings + amt);
+        if (ch[tx.channel]) ch[tx.channel].cashSav = r2(ch[tx.channel].cashSav + amt);
+      }
     } else if (tx.type === "advance") {
       advanceOut = r2(advanceOut + amt);
       advanceCount++;
@@ -3485,7 +4001,7 @@ function computeMetrics(
         entry.trIn +
         entry.advRepaid -
         entry.cashExp -
-        entry.sav -
+        entry.cashSav -
         entry.trOut -
         entry.advOut
     );
@@ -3501,7 +4017,9 @@ function computeMetrics(
     totalAvailable,
     expense,
     cashExpense,
+    makeAllocation,
     savings,
+    cashSavings,
     advanceOut,
     advanceRepaid,
     pendingAdvanceTotal,
@@ -3567,15 +4085,19 @@ function addTransaction(state, payload) {
           writeOffs: []
         }
       : {}),
-    ...(type === "expense" && payload.cashAlreadyDeducted === true
+    ...((type === "expense" || type === "savings") && payload.cashAlreadyDeducted === true
       ? { cashAlreadyDeducted: true }
       : {}),
     ...(type === "expense" && payload.fromAdvanceId
       ? { fromAdvanceId: String(payload.fromAdvanceId) }
       : {}),
+    ...(type === "expense" && payload.isMakeAllocation === true
+      ? { isMakeAllocation: true }
+      : {}),
     ...(payload.recurringId ? { recurringId: String(payload.recurringId) } : {}),
     ...(payload.recurringKey ? { recurringKey: String(payload.recurringKey) } : {}),
-    ...(payload.goalId ? { goalId: String(payload.goalId) } : {})
+    ...(payload.goalId ? { goalId: String(payload.goalId) } : {}),
+    ...(payload.checklistKey ? { checklistKey: String(payload.checklistKey) } : {})
   };
 
   if (!Array.isArray(state.transactions)) state.transactions = [];
@@ -3613,9 +4135,13 @@ function updateTransaction(state, id, patch) {
   if (prev.recurringId) extras.recurringId = prev.recurringId;
   if (prev.recurringKey) extras.recurringKey = prev.recurringKey;
   if (prev.goalId) extras.goalId = prev.goalId;
-  if (nextType === "expense") {
+  if (prev.checklistKey) extras.checklistKey = prev.checklistKey;
+  if (nextType === "expense" || nextType === "savings") {
     if (prev.cashAlreadyDeducted === true) extras.cashAlreadyDeducted = true;
+  }
+  if (nextType === "expense") {
     if (prev.fromAdvanceId) extras.fromAdvanceId = prev.fromAdvanceId;
+    if (prev.isMakeAllocation === true) extras.isMakeAllocation = true;
   }
 
   let updated;
@@ -3729,7 +4255,15 @@ function duplicateTransaction(state, id, overrideDate) {
   const date = overrideDate ? (ISO_RE.test(overrideDate) ? overrideDate : null) : source.date;
   if (!date) return null;
 
-  const { recurringId: _rId, recurringKey: _rKey, ...rest } = source;
+  const {
+    recurringId: _rId,
+    recurringKey: _rKey,
+    checklistKey: _cKey,
+    cashAlreadyDeducted: _cDed,
+    fromAdvanceId: _fAdv,
+    isMakeAllocation: _mAlloc,
+    ...rest
+  } = source;
   const now = Date.now();
   const copy = {
     ...rest,
@@ -3921,22 +4455,32 @@ function computeDailyBudget(state, refDate = new Date()) {
     priorWeekAdvanceCarry = r2(priorWeekAdvanceCarry + unpaidAtStart);
   }
 
-  const spendable = r2(m.totalAvailable + priorWeekAdvanceCarry - m.savings);
+  const spendable = r2(
+    m.totalAvailable + priorWeekAdvanceCarry - m.cashSavings - m.makeAllocation
+  );
   const weeklyBudget = r2(state?.weeklyBudget);
   const cap = weeklyBudget > 0 ? Math.min(spendable, weeklyBudget) : spendable;
 
   const todayExp = r2(
     txs
-      .filter((t) => t && t.type === "expense" && t.date === todayISO)
+      .filter(
+        (t) =>
+          t &&
+          t.type === "expense" &&
+          !t.cashAlreadyDeducted &&
+          !t.isMakeAllocation &&
+          t.date === todayISO
+      )
       .reduce((sum, t) => sum + r2(t.amount), 0)
   );
-  const pastExp = r2(m.expense - todayExp);
+  const foodWeekExp = r2(m.cashExpense - m.makeAllocation);
+  const pastExp = r2(foodWeekExp - todayExp);
   const pool = r2(cap - pastExp);
   const allow = !cycleEnded && daysLeft > 0 ? r2(Math.max(0, pool) / daysLeft) : 0;
   const rest = r2(allow - todayExp);
   const ratio = allow > 0 ? r2(todayExp / allow) : todayExp > 0 ? 2 : 0;
   const status = pool < 0 || ratio > 1 ? "over" : ratio >= 0.8 ? "warn" : "ok";
-  const dailyAvgActual = r2(m.expense / daysElapsed);
+  const dailyAvgActual = r2(foodWeekExp / daysElapsed);
 
   return {
     cap,
@@ -4013,7 +4557,9 @@ function computeDailyBreakdown(state) {
     const amt = r2(t.amount);
     if (t.type === "income") running = r2(running + amt);
     else if (t.type === "expense" && !t.cashAlreadyDeducted) running = r2(running - amt);
-    else if (t.type === "savings" || t.type === "advance") running = r2(running - amt);
+    else if ((t.type === "savings" && !t.cashAlreadyDeducted) || t.type === "advance") {
+      running = r2(running - amt);
+    }
   }
   for (const t of allTxs) {
     if (!t || t.type !== "advance") continue;
@@ -4032,6 +4578,7 @@ function computeDailyBreakdown(state) {
     let exp = 0;
     let cashExp = 0;
     let sav = 0;
+    let cashSav = 0;
     let advOut = 0;
     let advRepaid = 0;
     for (const t of txs) {
@@ -4041,8 +4588,10 @@ function computeDailyBreakdown(state) {
       else if (t.type === "expense") {
         exp = r2(exp + amt);
         if (!t.cashAlreadyDeducted) cashExp = r2(cashExp + amt);
-      } else if (t.type === "savings") sav = r2(sav + amt);
-      else if (t.type === "advance") advOut = r2(advOut + amt);
+      } else if (t.type === "savings") {
+        sav = r2(sav + amt);
+        if (!t.cashAlreadyDeducted) cashSav = r2(cashSav + amt);
+      } else if (t.type === "advance") advOut = r2(advOut + amt);
     }
     for (const t of allTxs) {
       if (!t || t.type !== "advance") continue;
@@ -4052,7 +4601,7 @@ function computeDailyBreakdown(state) {
         }
       }
     }
-    running = r2(running + inc + advRepaid - cashExp - sav - advOut);
+    running = r2(running + inc + advRepaid - cashExp - cashSav - advOut);
     days.push({ iso, dayName, inc, exp, sav, advOut, advRepaid, running });
   }
 
@@ -5270,6 +5819,674 @@ exports.bindChartTooltips = bindChartTooltips;
 exports.$ = $;
 exports.$$ = $$;
     },
+    "src/features/checklist.js": function (exports, __require) {
+const {
+  ISO_RE,
+  addDaysISO,
+  daysBetweenISO,
+  formatTHB,
+  getMonthKey,
+  pad,
+  r2,
+  toLocalISODate,
+  uid
+} = __require("src/core/utils.js");
+const {
+  CHANNELS,
+  DEFAULT_CATEGORIES,
+  DEFAULT_CHECKLIST_CONFIG,
+  MONTH_KEY_RE,
+  freshChecklistState,
+  sanitizeChecklist,
+  sanitizeChecklistMonth
+} = __require("src/core/schema.js");
+const { addTransaction, getAllUniqueTransactions } = __require("src/core/finance.js");
+
+const BILL_DEFINITIONS = [
+  {
+    key: "net",
+    day: 8,
+    title: "จ่ายค่าเน็ต",
+    dayLabel: "วันที่ 8",
+    hint: "เงินรออยู่ใน Pocket ตั้งแต่ Week 1",
+    category: "บิล / สาธารณูปโภค"
+  },
+  {
+    key: "ai",
+    day: 15,
+    title: "จ่าย AI Bills",
+    dayLabel: "วันที่ 15",
+    hint: "เงินเติมเต็มใน Week 2",
+    category: "บิล / สาธารณูปโภค"
+  },
+  {
+    key: "yt",
+    day: 28,
+    title: "จ่าย YT Premium",
+    dayLabel: "วันที่ 28",
+    hint: "จ่ายเต็ม ฿400 หารเพื่อน · กันคู่ค่าเน็ตตั้งแต่ Week 1",
+    category: "บันเทิง / อื่นๆ"
+  }
+];
+
+function resolveDateISO(refDate = new Date()) {
+  if (typeof refDate === "string" && ISO_RE.test(refDate)) return refDate;
+  const d = refDate instanceof Date ? refDate : new Date(refDate);
+  return Number.isNaN(d.getTime()) ? toLocalISODate(new Date()) : toLocalISODate(d);
+}
+
+/** Return YYYY-MM for a reference Date or ISO date string. */
+function getCurrentMonthKey(refDate = new Date()) {
+  return getMonthKey(resolveDateISO(refDate));
+}
+
+/** Shift a YYYY-MM key by deltaMonths (positive or negative). */
+function shiftMonthKey(ym, deltaMonths = 0) {
+  if (!MONTH_KEY_RE.test(ym || "")) return getCurrentMonthKey();
+  const [y, m] = ym.split("-").map(Number);
+  const d = new Date(y, m - 1 + Number(deltaMonths || 0), 1);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+}
+
+/** Format YYYY-MM in full Thai month & Buddhist year (e.g. ธันวาคม 2569). */
+function formatChecklistMonthTitle(ym) {
+  if (!MONTH_KEY_RE.test(ym || "")) return String(ym || "");
+  const [y, m] = ym.split("-").map(Number);
+  return new Date(y, m - 1, 1).toLocaleDateString("th-TH", {
+    month: "long",
+    year: "numeric"
+  });
+}
+
+/** Clamp day-of-month safely to a valid YYYY-MM-DD within ym. */
+function buildMonthDateISO(ym, day) {
+  if (!MONTH_KEY_RE.test(ym || "")) return toLocalISODate(new Date());
+  const [y, m] = ym.split("-").map(Number);
+  const lastDay = new Date(y, m, 0).getDate();
+  const clamped = Math.max(1, Math.min(lastDay, Number(day) || 1));
+  return `${y}-${pad(m)}-${pad(clamped)}`;
+}
+
+/** Ensure state.checklist is initialized and normalized in-place. */
+function ensureChecklistState(state) {
+  if (!state || typeof state !== "object") return freshChecklistState();
+  if (
+    !state.checklist ||
+    typeof state.checklist !== "object" ||
+    !state.checklist.config ||
+    !state.checklist.months
+  ) {
+    state.checklist = sanitizeChecklist(state.checklist);
+  }
+  return state.checklist;
+}
+
+/** Ensure a specific YYYY-MM month slice exists inside state.checklist.months. */
+function ensureChecklistMonth(state, ym) {
+  const cl = ensureChecklistState(state);
+  const key = MONTH_KEY_RE.test(ym || "") ? ym : getCurrentMonthKey();
+  if (!cl.months[key]) {
+    cl.months[key] = sanitizeChecklistMonth(null, cl.config);
+  }
+  return cl.months[key];
+}
+
+/** Read a normalized month object without mutating state when the month hasn't been touched yet. */
+function peekChecklistMonth(state, ym) {
+  const cl = state?.checklist ? sanitizeChecklist(state.checklist) : freshChecklistState();
+  const key = MONTH_KEY_RE.test(ym || "") ? ym : getCurrentMonthKey();
+  return {
+    checklist: cl,
+    monthKey: key,
+    month: cl.months[key] || sanitizeChecklistMonth(null, cl.config)
+  };
+}
+
+function collectSentChecklistKeys(state) {
+  const set = new Set();
+  for (const tx of getAllUniqueTransactions(state)) {
+    if (tx?.checklistKey) {
+      set.add(String(tx.checklistKey));
+    }
+  }
+  return set;
+}
+
+function resolveLedgerDate(state, ym, preferredISO, todayISO) {
+  const currentYM = getMonthKey(todayISO);
+  const startISO = ISO_RE.test(state?.cycleStartISO || "") ? state.cycleStartISO : null;
+  const endISO = startISO ? addDaysISO(startISO, 6) : null;
+
+  if (ISO_RE.test(preferredISO || "") && startISO && endISO) {
+    if (preferredISO >= startISO && preferredISO <= endISO) {
+      return preferredISO;
+    }
+  }
+  if (ym === currentYM) {
+    return todayISO;
+  }
+  return ISO_RE.test(preferredISO || "") ? preferredISO : buildMonthDateISO(ym, 1);
+}
+
+/**
+ * Compute full live MAKE quota, Cashbox, Pocket Saving, and checklist progress for a month.
+ */
+function computeChecklistSummary(state, ym, refDate = new Date()) {
+  const todayISO = resolveDateISO(refDate);
+  const currentYM = getMonthKey(todayISO);
+  const targetYM = MONTH_KEY_RE.test(ym || "") ? ym : currentYM;
+  const { checklist, month } = peekChecklistMonth(state, targetYM);
+  const cfg = checklist.config || DEFAULT_CHECKLIST_CONFIG;
+
+  const weeklyIncome = r2(cfg.weeklyIncome);
+  const weeklyMakeTransfer = r2(cfg.weeklyMakeTransfer);
+  const weeklyKeepInKPlus = Math.max(0, r2(weeklyIncome - weeklyMakeTransfer));
+  const quotaCap = r2(cfg.monthlyQuotaCap);
+
+  const totalWeeks = month.hasWeek5 ? 5 : 4;
+  const sentKeys = collectSentChecklistKeys(state);
+
+  const weeks = [];
+  let checkedWeeksCount = 0;
+  for (let i = 0; i < totalWeeks; i++) {
+    const checked = Boolean(month.weeks[i]);
+    if (checked) checkedWeeksCount++;
+    const incKey = `mk_${targetYM}_w${i + 1}_inc`;
+    const makeKey = `mk_${targetYM}_w${i + 1}_make`;
+    weeks.push({
+      index: i,
+      weekNumber: i + 1,
+      label: `Week ${i + 1}`,
+      checked,
+      incomeAmount: weeklyIncome,
+      transferAmount: weeklyMakeTransfer,
+      keepAmount: weeklyKeepInKPlus,
+      isSent: sentKeys.has(incKey) || sentKeys.has(makeKey)
+    });
+  }
+
+  const plannedInflow = r2(totalWeeks * weeklyMakeTransfer);
+  const transferredInflow = r2(checkedWeeksCount * weeklyMakeTransfer);
+
+  let fixedBillsTotal = 0;
+  let checkedBillsTotal = 0;
+
+  const bills = BILL_DEFINITIONS.map((def) => {
+    const entry = month.bills?.[def.key] || {
+      checked: false,
+      amount: r2(cfg.defaultBills?.[def.key] ?? 0)
+    };
+    const amount = r2(entry.amount);
+    const checked = Boolean(entry.checked);
+    fixedBillsTotal = r2(fixedBillsTotal + amount);
+    if (checked) checkedBillsTotal = r2(checkedBillsTotal + amount);
+
+    const dueISO = buildMonthDateISO(targetYM, def.day);
+    const diffDays = daysBetweenISO(todayISO, dueISO);
+    let dueStatus = "upcoming";
+    let dueBadge = def.dayLabel;
+
+    if (checked) {
+      dueStatus = "done";
+      dueBadge = "จ่ายแล้ว";
+    } else if (todayISO === dueISO) {
+      dueStatus = "today";
+      dueBadge = "ครบกำหนดวันนี้!";
+    } else if (todayISO > dueISO) {
+      dueStatus = "overdue";
+      dueBadge = `เลยกำหนด (${def.dayLabel})`;
+    } else if (diffDays >= 1 && diffDays <= 3) {
+      dueStatus = "soon";
+      dueBadge = `อีก ${diffDays} วัน`;
+    }
+
+    const hint =
+      def.key === "yt" && cfg.defaultBills?.ytFull > amount
+        ? `จ่ายเต็ม ${formatTHB(cfg.defaultBills.ytFull)} หารเพื่อน · นับโควตาเรา ${formatTHB(amount)} (กันคู่เน็ตตั้งแต่ Week 1)`
+        : def.hint;
+
+    const checklistKey = `mk_${targetYM}_bill_${def.key}`;
+    return {
+      ...def,
+      hint,
+      amount,
+      checked,
+      dueISO,
+      dueStatus,
+      dueBadge,
+      checklistKey,
+      isSent: sentKeys.has(checklistKey)
+    };
+  });
+
+  let skincareTotal = 0;
+  let checkedSkincareTotal = 0;
+  const skincare = (month.skincare || []).map((item) => {
+    const amt = r2(item.amount);
+    const checked = item.checked !== false;
+    skincareTotal = r2(skincareTotal + amt);
+    if (checked) checkedSkincareTotal = r2(checkedSkincareTotal + amt);
+    const checklistKey = `mk_${targetYM}_skin_${item.id}`;
+    return {
+      ...item,
+      amount: amt,
+      checked,
+      checklistKey,
+      isSent: sentKeys.has(checklistKey)
+    };
+  });
+
+  const quotaUsed = r2(fixedBillsTotal + skincareTotal);
+  const quotaRemaining = r2(quotaCap - quotaUsed);
+  const skincareAllowanceMax = Math.max(0, r2(quotaCap - fixedBillsTotal));
+  const quotaPercent =
+    quotaCap > 0 ? Math.min(100, Math.max(0, Math.round((quotaUsed / quotaCap) * 100))) : 0;
+  const quotaStatus =
+    quotaUsed > quotaCap ? "over" : quotaCap > 0 && quotaUsed / quotaCap >= 0.85 ? "warn" : "ok";
+
+  const paidOutflow = r2(checkedBillsTotal + checkedSkincareTotal);
+  const cashboxNow = r2(transferredInflow - paidOutflow);
+
+  // Expected end-of-month Cashbox remaining to sweep into Pocket Saving:
+  // Baseline when full 1,100 cap is used = 2,400 - 1,100 = 1,300 (or 1,900 with Week 5).
+  // Actual projected remaining if spending less than 1,100 = plannedInflow - quotaUsed.
+  const baselineSavingAtFullCap = Math.max(0, r2(plannedInflow - Math.max(quotaCap, quotaUsed)));
+  const projectedSaving = Math.max(0, r2(plannedInflow - quotaUsed));
+  const hasSavingOverride = Number.isFinite(Number(month.savingAmountOverride));
+  const savingAmount = hasSavingOverride
+    ? r2(month.savingAmountOverride)
+    : projectedSaving;
+  const savingChecklistKey = `mk_${targetYM}_saving`;
+  const isSavingSent = sentKeys.has(savingChecklistKey);
+
+  const totalSteps = totalWeeks + bills.length + skincare.length + 1;
+  const completedSteps =
+    checkedWeeksCount +
+    bills.filter((b) => b.checked).length +
+    skincare.filter((s) => s.checked).length +
+    (month.savingLocked ? 1 : 0);
+
+  let nextReminder = "";
+  const dueBill = bills.find((b) => b.dueStatus === "today" || b.dueStatus === "overdue");
+  const soonBill = bills.find((b) => b.dueStatus === "soon");
+  if (dueBill) {
+    nextReminder = `${dueBill.dueStatus === "today" ? "วันนี้" : "ค้างจ่าย"}: ${dueBill.title} (${formatTHB(dueBill.amount)})`;
+  } else if (soonBill) {
+    nextReminder = `${soonBill.dueBadge}: ${soonBill.title} (${formatTHB(soonBill.amount)})`;
+  } else if (checkedWeeksCount < totalWeeks) {
+    nextReminder = `รอโอนเข้า MAKE Week ${checkedWeeksCount + 1} (${formatTHB(weeklyMakeTransfer)})`;
+  } else if (!month.savingLocked) {
+    nextReminder = `สิ้นเดือนพร้อมโยน ${formatTHB(savingAmount)} เข้า Pocket Saving`;
+  } else {
+    nextReminder = "ทำครบทุกขั้นตอนของเดือนนี้แล้ว";
+  }
+
+  return {
+    monthKey: targetYM,
+    monthTitle: formatChecklistMonthTitle(targetYM),
+    isCurrentMonth: targetYM === currentYM,
+    collapsed: Boolean(checklist.collapsed),
+    config: cfg,
+    weeklyIncome,
+    weeklyMakeTransfer,
+    weeklyKeepInKPlus,
+    hasWeek5: Boolean(month.hasWeek5),
+    totalWeeks,
+    checkedWeeksCount,
+    weeks,
+    plannedInflow,
+    transferredInflow,
+    bills,
+    fixedBillsTotal,
+    checkedBillsTotal,
+    skincare,
+    skincareTotal,
+    checkedSkincareTotal,
+    skincareAllowanceMax,
+    quotaCap,
+    quotaUsed,
+    quotaRemaining,
+    quotaPercent,
+    quotaStatus,
+    paidOutflow,
+    cashboxNow,
+    baselineSavingAtFullCap,
+    projectedSaving,
+    hasSavingOverride,
+    savingAmount,
+    savingLocked: Boolean(month.savingLocked),
+    savingChecklistKey,
+    isSavingSent,
+    completedSteps,
+    totalSteps,
+    nextReminder
+  };
+}
+
+/** Toggle collapsed state of the Dashboard checklist card. */
+function toggleChecklistCollapsed(state) {
+  const cl = ensureChecklistState(state);
+  cl.collapsed = !cl.collapsed;
+  return cl.collapsed;
+}
+
+/** Toggle Week 1..5 transfer checkbox for a month. */
+function toggleChecklistWeek(state, ym, weekIndex) {
+  const idx = Number(weekIndex);
+  if (!Number.isInteger(idx) || idx < 0 || idx > 4) return null;
+  const m = ensureChecklistMonth(state, ym);
+  if (idx === 4 && !m.hasWeek5) return null;
+  m.weeks[idx] = !m.weeks[idx];
+  return m.weeks[idx];
+}
+
+/** Toggle optional 5th payday week (+600 THB) for a 5-week month. */
+function toggleChecklistWeek5(state, ym) {
+  const m = ensureChecklistMonth(state, ym);
+  m.hasWeek5 = !m.hasWeek5;
+  if (!m.hasWeek5) {
+    m.weeks[4] = false;
+  }
+  return m.hasWeek5;
+}
+
+/** Toggle a fixed monthly bill (net / ai / yt) checkbox. */
+function toggleChecklistBill(state, ym, billKey) {
+  if (!["net", "ai", "yt"].includes(billKey)) return null;
+  const m = ensureChecklistMonth(state, ym);
+  m.bills[billKey].checked = !m.bills[billKey].checked;
+  return m.bills[billKey].checked;
+}
+
+/** Update a monthly bill's amount (and optionally update future default config). */
+function updateChecklistBillAmount(
+  state,
+  ym,
+  billKey,
+  amount,
+  { updateDefault = true, ytFull = null } = {}
+) {
+  if (!["net", "ai", "yt"].includes(billKey)) return false;
+  const amt = r2(amount);
+  if (!Number.isFinite(amt) || amt < 0) return false;
+  const m = ensureChecklistMonth(state, ym);
+  const cl = state.checklist;
+  m.bills[billKey].amount = amt;
+  if (updateDefault) {
+    cl.config.defaultBills[billKey] = amt;
+    if (billKey === "yt" && ytFull !== null && Number.isFinite(Number(ytFull)) && Number(ytFull) >= 0) {
+      cl.config.defaultBills.ytFull = r2(ytFull);
+    }
+  }
+  return true;
+}
+
+/** Update global MAKE routine settings (weekly income, weekly MAKE transfer, monthly cap). */
+function updateChecklistConfig(
+  state,
+  { weeklyIncome, weeklyMakeTransfer, monthlyQuotaCap } = {}
+) {
+  const cl = ensureChecklistState(state);
+  const inc = r2(weeklyIncome);
+  const tr = r2(weeklyMakeTransfer);
+  const cap = r2(monthlyQuotaCap);
+  if (!(inc > 0) || !(tr >= 0) || tr > inc || !(cap > 0)) return false;
+  cl.config.weeklyIncome = inc;
+  cl.config.weeklyMakeTransfer = tr;
+  cl.config.monthlyQuotaCap = cap;
+  return true;
+}
+
+/** Add a Skincare spending item under the monthly 1,100 THB MAKE quota. */
+function addChecklistSkincare(
+  state,
+  ym,
+  { label = "Skincare", amount, date = "", checked = true } = {}
+) {
+  const amt = r2(amount);
+  if (!(amt > 0)) return null;
+  const m = ensureChecklistMonth(state, ym);
+  const cleanLabel = String(label || "Skincare").trim() || "Skincare";
+  const cleanDate = ISO_RE.test(date || "") ? date : toLocalISODate(new Date());
+  const item = {
+    id: uid("skin"),
+    label: cleanLabel,
+    amount: amt,
+    date: cleanDate,
+    checked: checked !== false
+  };
+  m.skincare.push(item);
+  return item;
+}
+
+/** Toggle checked status on a Skincare purchase item. */
+function toggleChecklistSkincare(state, ym, itemId) {
+  const m = ensureChecklistMonth(state, ym);
+  const item = m.skincare.find((s) => s.id === itemId);
+  if (!item) return null;
+  item.checked = !item.checked;
+  return item.checked;
+}
+
+/** Delete a Skincare item from the month's checklist. */
+function deleteChecklistSkincare(state, ym, itemId) {
+  const m = ensureChecklistMonth(state, ym);
+  const idx = m.skincare.findIndex((s) => s.id === itemId);
+  if (idx === -1) return null;
+  const [removed] = m.skincare.splice(idx, 1);
+  return removed;
+}
+
+/** Toggle end-of-month Pocket Saving sweep & lock status. */
+function toggleChecklistSavingLock(state, ym) {
+  const m = ensureChecklistMonth(state, ym);
+  m.savingLocked = !m.savingLocked;
+  return m.savingLocked;
+}
+
+/** Set or clear custom end-of-month Pocket Saving amount override. */
+function setChecklistSavingOverride(state, ym, valueOrNull) {
+  const m = ensureChecklistMonth(state, ym);
+  if (valueOrNull === null || valueOrNull === "" || valueOrNull === undefined) {
+    delete m.savingAmountOverride;
+    return true;
+  }
+  const amt = r2(valueOrNull);
+  if (!Number.isFinite(amt) || amt < 0) return false;
+  m.savingAmountOverride = amt;
+  return true;
+}
+
+/**
+ * 1-Click Send: Weekly Payday (+2,000 THB Income & -600 THB MAKE Allocation in Bank Account).
+ * Net Bank Account balance increases by +1,400 THB for weekly food/spending, and Daily Budget
+ * cleanly divides 1,400 THB across the week without treating -600 THB as today's food overspend.
+ */
+function sendChecklistWeekToLedger(state, ym, weekIndex, refDate = new Date()) {
+  const idx = Number(weekIndex);
+  if (!state || !Number.isInteger(idx) || idx < 0 || idx > 4) return null;
+
+  const targetYM = MONTH_KEY_RE.test(ym || "") ? ym : getCurrentMonthKey(refDate);
+  const m = ensureChecklistMonth(state, targetYM);
+  if (idx === 4 && !m.hasWeek5) return null;
+
+  const sentKeys = collectSentChecklistKeys(state);
+  const incKey = `mk_${targetYM}_w${idx + 1}_inc`;
+  const makeKey = `mk_${targetYM}_w${idx + 1}_make`;
+  if (sentKeys.has(incKey) || sentKeys.has(makeKey)) {
+    return { alreadySent: true };
+  }
+
+  const cfg = state.checklist.config;
+  const todayISO = resolveDateISO(refDate);
+  const txDate = resolveLedgerDate(state, targetYM, todayISO, todayISO);
+  const channel = CHANNELS[0];
+  const keepAmt = Math.max(0, r2(cfg.weeklyIncome - cfg.weeklyMakeTransfer));
+
+  const incomeTx = addTransaction(state, {
+    type: "income",
+    amount: cfg.weeklyIncome,
+    date: txDate,
+    channel,
+    category: state.categories?.income?.[0] || DEFAULT_CATEGORIES.income[0],
+    note: `[K PLUS] เงินเข้ารายสัปดาห์ (Week ${idx + 1} · ${targetYM})`,
+    checklistKey: incKey
+  });
+  if (!incomeTx) return null;
+
+  let transferTx = null;
+  if (cfg.weeklyMakeTransfer > 0) {
+    transferTx = addTransaction(state, {
+      type: "expense",
+      amount: cfg.weeklyMakeTransfer,
+      date: txDate,
+      channel,
+      category: "บิล / สาธารณูปโภค",
+      note: `[MAKE] โอน K PLUS → MAKE Cashbox (Week ${idx + 1} · เหลือกินใช้ ${formatTHB(keepAmt)})`,
+      isMakeAllocation: true,
+      checklistKey: makeKey
+    });
+  }
+
+  m.weeks[idx] = true;
+  return { alreadySent: false, incomeTx, transferTx, netAdded: keepAmt };
+}
+
+/**
+ * 1-Click Send: Fixed Bill (Day 8 Net / Day 15 AI / Day 28 YT) to transactions history
+ * with cashAlreadyDeducted: true so Bank Account's 1,400 THB food budget is never double-deducted.
+ */
+function sendChecklistBillToLedger(state, ym, billKey, refDate = new Date()) {
+  const def = BILL_DEFINITIONS.find((b) => b.key === billKey);
+  if (!state || !def) return null;
+
+  const targetYM = MONTH_KEY_RE.test(ym || "") ? ym : getCurrentMonthKey(refDate);
+  const m = ensureChecklistMonth(state, targetYM);
+  const bill = m.bills[billKey];
+  const amount = r2(bill?.amount);
+  if (!(amount > 0)) return null;
+
+  const checklistKey = `mk_${targetYM}_bill_${billKey}`;
+  if (collectSentChecklistKeys(state).has(checklistKey)) {
+    return { alreadySent: true };
+  }
+
+  const todayISO = resolveDateISO(refDate);
+  const dueISO = buildMonthDateISO(targetYM, def.day);
+  const txDate = resolveLedgerDate(state, targetYM, dueISO, todayISO);
+
+  const tx = addTransaction(state, {
+    type: "expense",
+    amount,
+    date: txDate,
+    channel: CHANNELS[0],
+    category: def.category,
+    note: `[MAKE] ${def.title} (${def.dayLabel}) · จ่ายจากโควตา MAKE ไม่หักงบกินซ้ำ`,
+    cashAlreadyDeducted: true,
+    checklistKey
+  });
+  if (!tx) return null;
+
+  bill.checked = true;
+  return { alreadySent: false, tx };
+}
+
+/**
+ * 1-Click Send: Skincare item to transactions history with cashAlreadyDeducted: true.
+ */
+function sendChecklistSkincareToLedger(state, ym, itemId, refDate = new Date()) {
+  if (!state || !itemId) return null;
+  const targetYM = MONTH_KEY_RE.test(ym || "") ? ym : getCurrentMonthKey(refDate);
+  const m = ensureChecklistMonth(state, targetYM);
+  const item = m.skincare.find((s) => s.id === itemId);
+  if (!item || !(r2(item.amount) > 0)) return null;
+
+  const checklistKey = `mk_${targetYM}_skin_${item.id}`;
+  if (collectSentChecklistKeys(state).has(checklistKey)) {
+    return { alreadySent: true };
+  }
+
+  const todayISO = resolveDateISO(refDate);
+  const txDate = resolveLedgerDate(state, targetYM, item.date || todayISO, todayISO);
+
+  const tx = addTransaction(state, {
+    type: "expense",
+    amount: item.amount,
+    date: txDate,
+    channel: CHANNELS[0],
+    category: "ของใช้ประจำวัน",
+    note: `[MAKE] Skincare: ${item.label} · จ่ายจากโควตา MAKE ไม่หักงบกินซ้ำ`,
+    cashAlreadyDeducted: true,
+    checklistKey
+  });
+  if (!tx) return null;
+
+  item.checked = true;
+  return { alreadySent: false, tx };
+}
+
+/**
+ * 1-Click Send: End-of-month Cashbox surplus -> Pocket Saving.
+ * Increments cumulativeSavings and logs a savings record with cashAlreadyDeducted: true
+ * so Bank Account's 1,400 THB food balance and Daily Budget are never double-deducted.
+ */
+function sendChecklistSavingToLedger(state, ym, refDate = new Date()) {
+  if (!state) return null;
+  const targetYM = MONTH_KEY_RE.test(ym || "") ? ym : getCurrentMonthKey(refDate);
+  const summary = computeChecklistSummary(state, targetYM, refDate);
+  if (!(summary.savingAmount > 0)) return null;
+
+  const checklistKey = `mk_${targetYM}_saving`;
+  if (collectSentChecklistKeys(state).has(checklistKey)) {
+    return { alreadySent: true };
+  }
+
+  const todayISO = resolveDateISO(refDate);
+  const endOfMonthISO = buildMonthDateISO(targetYM, 31);
+  const txDate = resolveLedgerDate(state, targetYM, endOfMonthISO, todayISO);
+
+  const tx = addTransaction(state, {
+    type: "savings",
+    amount: summary.savingAmount,
+    date: txDate,
+    channel: CHANNELS[0],
+    category: state.categories?.savings?.[0] || DEFAULT_CATEGORIES.savings[0],
+    note: `[MAKE Pocket Saving] โยนเงินเหลือ Cashbox สิ้นเดือน (${targetYM}) เข้า Pocket Saving & ล็อก`,
+    cashAlreadyDeducted: true,
+    checklistKey
+  });
+  if (!tx) return null;
+
+  const m = ensureChecklistMonth(state, targetYM);
+  m.savingLocked = true;
+  return { alreadySent: false, tx };
+}
+
+exports.getCurrentMonthKey = getCurrentMonthKey;
+exports.shiftMonthKey = shiftMonthKey;
+exports.formatChecklistMonthTitle = formatChecklistMonthTitle;
+exports.buildMonthDateISO = buildMonthDateISO;
+exports.ensureChecklistState = ensureChecklistState;
+exports.ensureChecklistMonth = ensureChecklistMonth;
+exports.peekChecklistMonth = peekChecklistMonth;
+exports.computeChecklistSummary = computeChecklistSummary;
+exports.toggleChecklistCollapsed = toggleChecklistCollapsed;
+exports.toggleChecklistWeek = toggleChecklistWeek;
+exports.toggleChecklistWeek5 = toggleChecklistWeek5;
+exports.toggleChecklistBill = toggleChecklistBill;
+exports.updateChecklistBillAmount = updateChecklistBillAmount;
+exports.updateChecklistConfig = updateChecklistConfig;
+exports.addChecklistSkincare = addChecklistSkincare;
+exports.toggleChecklistSkincare = toggleChecklistSkincare;
+exports.deleteChecklistSkincare = deleteChecklistSkincare;
+exports.toggleChecklistSavingLock = toggleChecklistSavingLock;
+exports.setChecklistSavingOverride = setChecklistSavingOverride;
+exports.sendChecklistWeekToLedger = sendChecklistWeekToLedger;
+exports.sendChecklistBillToLedger = sendChecklistBillToLedger;
+exports.sendChecklistSkincareToLedger = sendChecklistSkincareToLedger;
+exports.sendChecklistSavingToLedger = sendChecklistSavingToLedger;
+exports.BILL_DEFINITIONS = BILL_DEFINITIONS;
+    },
     "src/ui/dashboardView.js": function (exports, __require) {
 const { esc, formatShortDate, formatTHB } = __require("src/core/utils.js");
 const { CHANNELS } = __require("src/core/schema.js");
@@ -5280,6 +6497,7 @@ const {
   getAllUniqueTransactions,
   getPendingAdvances
 } = __require("src/core/finance.js");
+const { computeChecklistSummary, getCurrentMonthKey } = __require("src/features/checklist.js");
 
 const ICONS = {
   income: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>`,
@@ -5290,7 +6508,12 @@ const ICONS = {
   edit: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>`,
   copy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
   trash: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>`,
-  empty: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="14" x="3" y="5" rx="2"/><path d="M3 10h18"/></svg>`
+  empty: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="14" x="3" y="5" rx="2"/><path d="M3 10h18"/></svg>`,
+  check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`,
+  lock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+  chevronLeft: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>`,
+  chevronRight: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>`,
+  send: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>`
 };
 
 function getBalanceBadge(netRemaining) {
@@ -5404,6 +6627,13 @@ function renderRecentTxRow(tx) {
           : `<span class="badge badge-advance" style="padding: 1px 7px; font-size: 0.68rem;">รอคืน</span>`;
   }
 
+  let makeBadge = "";
+  if (tx.cashAlreadyDeducted && tx.checklistKey) {
+    makeBadge = `<span class="badge badge-savings" style="padding: 1px 7px; font-size: 0.68rem;">MAKE · ไม่หักงบกินซ้ำ</span>`;
+  } else if (tx.isMakeAllocation) {
+    makeBadge = `<span class="badge badge-transfer" style="padding: 1px 7px; font-size: 0.68rem;">กันเข้า MAKE</span>`;
+  }
+
   return `
     <div class="tx-row">
       <div class="tx-left">
@@ -5414,6 +6644,7 @@ function renderRecentTxRow(tx) {
             <span class="tabular-nums">${esc(formatShortDate(tx.date))}</span>
             <span>· ${channelText}</span>
             ${advBadge}
+            ${makeBadge}
             ${noteHtml}
           </div>
         </div>
@@ -5436,13 +6667,348 @@ function renderRecentTxRow(tx) {
   `;
 }
 
+function getBillDueBadgeClass(dueStatus) {
+  if (dueStatus === "done") return "badge-ok";
+  if (dueStatus === "today" || dueStatus === "overdue") return "badge-over";
+  if (dueStatus === "soon") return "badge-warn";
+  return "badge-neutral";
+}
+
+function renderMakeChecklistCard(state, uiState) {
+  const activeYM = uiState?.checklistMonth || getCurrentMonthKey();
+  const cl = computeChecklistSummary(state, activeYM);
+
+  const quotaBadgeClass =
+    cl.quotaStatus === "over" ? "badge-over" : cl.quotaStatus === "warn" ? "badge-warn" : "badge-ok";
+  const quotaRemainText =
+    cl.quotaRemaining >= 0
+      ? `เหลืองบ Skincare อีก ${formatTHB(cl.quotaRemaining)}`
+      : `เกินเพดาน ${formatTHB(Math.abs(cl.quotaRemaining))}`;
+
+  const weeksHtml = cl.weeks
+    .map(
+      (w) => `
+        <div class="cl-week-card ${w.checked ? "is-done" : ""}">
+          <div class="cl-week-main">
+            <button
+              type="button"
+              class="cl-check-btn ${w.checked ? "checked" : ""}"
+              data-action="cl-toggle-week"
+              data-week="${w.index}"
+              aria-pressed="${w.checked ? "true" : "false"}"
+              aria-label="เช็คโอนเงินเข้า MAKE ${esc(w.label)}"
+            >${w.checked ? ICONS.check : ""}</button>
+            <div class="cl-item-info">
+              <div class="cl-item-title-row">
+                <span class="cl-item-title">${esc(w.label)} · โอนเข้า MAKE ${formatTHB(w.transferAmount)}</span>
+              </div>
+              <div class="cl-item-sub tabular-nums">
+                เงินเข้า ${formatTHB(w.incomeAmount)} → ทิ้งไว้ K PLUS ${formatTHB(w.keepAmount)} ไว้กินใช้
+              </div>
+            </div>
+          </div>
+          <div class="cl-item-actions">
+            ${
+              w.isSent
+                ? `<span class="badge badge-ok">ส่งเข้ารายการเงินแล้ว</span>`
+                : `<button
+                    type="button"
+                    class="btn btn-secondary btn-xs"
+                    data-action="cl-send-week"
+                    data-week="${w.index}"
+                    title="บันทึกรายรับ +${formatTHB(w.incomeAmount)} และหักเข้า MAKE -${formatTHB(w.transferAmount)} (เหลือยอดกินใช้ +${formatTHB(w.keepAmount)})"
+                  >${ICONS.send}<span>ส่งเข้ารายการเงิน</span></button>`
+            }
+          </div>
+        </div>
+      `
+    )
+    .join("");
+
+  const billsHtml = cl.bills
+    .map(
+      (b) => `
+        <div class="cl-row ${b.checked ? "is-done" : ""}">
+          <div class="cl-row-left">
+            <button
+              type="button"
+              class="cl-check-btn ${b.checked ? "checked" : ""}"
+              data-action="cl-toggle-bill"
+              data-bill="${esc(b.key)}"
+              aria-pressed="${b.checked ? "true" : "false"}"
+              aria-label="เช็ค${esc(b.title)}"
+            >${b.checked ? ICONS.check : ""}</button>
+            <div class="cl-item-info">
+              <div class="cl-item-title-row">
+                <span class="cl-item-title">${esc(b.dayLabel)}: ${esc(b.title)}</span>
+                <span class="badge ${getBillDueBadgeClass(b.dueStatus)}">${esc(b.dueBadge)}</span>
+              </div>
+              <div class="cl-item-sub">${esc(b.hint)}</div>
+            </div>
+          </div>
+          <div class="cl-row-right">
+            <div class="cl-amount tabular-nums">${formatTHB(b.amount)}</div>
+            <button
+              type="button"
+              class="btn-icon btn-sm"
+              data-action="cl-edit-bill"
+              data-bill="${esc(b.key)}"
+              title="แก้ไขยอดบิล"
+              aria-label="แก้ไขยอด ${esc(b.title)}"
+            >${ICONS.edit}</button>
+            ${
+              b.isSent
+                ? `<span class="badge badge-ok">ส่งแล้ว</span>`
+                : `<button
+                    type="button"
+                    class="btn btn-secondary btn-xs"
+                    data-action="cl-send-bill"
+                    data-bill="${esc(b.key)}"
+                    title="บันทึกลงประวัติรายการเงิน (ไม่หักงบกิน 1,400 ฿ ซ้ำ)"
+                  >${ICONS.send}<span>ส่งเข้ารายการเงิน</span></button>`
+            }
+          </div>
+        </div>
+      `
+    )
+    .join("");
+
+  const skincareHtml =
+    cl.skincare.length > 0
+      ? cl.skincare
+          .map(
+            (s) => `
+              <div class="cl-row cl-skincare-row ${s.checked ? "is-done" : ""}">
+                <div class="cl-row-left">
+                  <button
+                    type="button"
+                    class="cl-check-btn ${s.checked ? "checked" : ""}"
+                    data-action="cl-toggle-skincare"
+                    data-id="${esc(s.id)}"
+                    aria-pressed="${s.checked ? "true" : "false"}"
+                    aria-label="เช็ครายการ Skincare ${esc(s.label)}"
+                  >${s.checked ? ICONS.check : ""}</button>
+                  <div class="cl-item-info">
+                    <div class="cl-item-title-row">
+                      <span class="cl-item-title">Skincare · ${esc(s.label)}</span>
+                      <span class="badge badge-accent">Skincare</span>
+                    </div>
+                    <div class="cl-item-sub tabular-nums">
+                      ${s.date ? `${esc(formatShortDate(s.date, true))} · ` : ""}ดึงจาก MAKE จ่ายออกตามจริง
+                    </div>
+                  </div>
+                </div>
+                <div class="cl-row-right">
+                  <div class="cl-amount tabular-nums">${formatTHB(s.amount)}</div>
+                  ${
+                    s.isSent
+                      ? `<span class="badge badge-ok">ส่งแล้ว</span>`
+                      : `<button
+                          type="button"
+                          class="btn btn-secondary btn-xs"
+                          data-action="cl-send-skincare"
+                          data-id="${esc(s.id)}"
+                          title="บันทึกลงประวัติรายการเงิน (ไม่หักงบกิน 1,400 ฿ ซ้ำ)"
+                        >${ICONS.send}<span>ส่งเข้ารายการเงิน</span></button>`
+                  }
+                  <button
+                    type="button"
+                    class="btn-icon btn-sm"
+                    data-action="cl-del-skincare"
+                    data-id="${esc(s.id)}"
+                    title="ลบรายการ Skincare"
+                    aria-label="ลบรายการ Skincare ${esc(s.label)}"
+                  >${ICONS.trash}</button>
+                </div>
+              </div>
+            `
+          )
+          .join("")
+      : `
+        <div class="cl-empty-skincare">
+          <span class="text-secondary">
+            เดือนนี้ยังไม่ได้จดซื้อ Skincare · ดึงจ่ายจาก MAKE ได้อีกไม่เกิน <strong class="tabular-nums">${formatTHB(Math.max(0, cl.quotaRemaining))}</strong>
+          </span>
+          <button type="button" class="btn btn-secondary btn-xs" data-action="cl-open-add-skincare">
+            + จดซื้อ Skincare
+          </button>
+        </div>
+      `;
+
+  return `
+    <section class="card magic-card cl-card blur-fade blur-fade-d1" aria-label="แผนเงินและเช็คลิสต์ MAKE by KBank">
+      <div class="cl-header">
+        <div class="cl-header-title-wrap">
+          <div class="cl-title-row">
+            <h2 class="card-title">เช็คลิสต์แผนเงิน K PLUS → MAKE</h2>
+            <span class="badge badge-accent tabular-nums">ทำแล้ว ${cl.completedSteps}/${cl.totalSteps}</span>
+          </div>
+          <p class="card-subtitle">${esc(cl.nextReminder)}</p>
+        </div>
+
+        <div class="cl-header-controls">
+          <div class="cl-month-nav" role="group" aria-label="เลือกเดือนของเช็คลิสต์">
+            <button type="button" class="btn-icon btn-sm" data-action="cl-prev-month" title="เดือนก่อนหน้า" aria-label="เดือนก่อนหน้า">
+              ${ICONS.chevronLeft}
+            </button>
+            <span class="cl-month-label tabular-nums">${esc(cl.monthTitle)}</span>
+            <button type="button" class="btn-icon btn-sm" data-action="cl-next-month" title="เดือนถัดไป" aria-label="เดือนถัดไป">
+              ${ICONS.chevronRight}
+            </button>
+          </div>
+          ${
+            !cl.isCurrentMonth
+              ? `<button type="button" class="btn btn-ghost btn-xs" data-action="cl-today-month">เดือนนี้</button>`
+              : ""
+          }
+          <button type="button" class="btn btn-ghost btn-xs" data-action="cl-open-config">ตั้งค่าแผน</button>
+          <button
+            type="button"
+            class="btn btn-secondary btn-xs"
+            data-action="cl-toggle-collapse"
+            aria-expanded="${cl.collapsed ? "false" : "true"}"
+          >${cl.collapsed ? "กางออก" : "พับเก็บ"}</button>
+        </div>
+      </div>
+
+      <!-- Live 3-Column MAKE Summary Strip (always visible even when collapsed) -->
+      <div class="cl-summary-grid">
+        <div class="cl-stat-box">
+          <div class="cl-stat-label">โอนเข้า MAKE เดือนนี้</div>
+          <div class="cl-stat-val tabular-nums">${formatTHB(cl.transferredInflow)} <span class="cl-stat-total">/ ${formatTHB(cl.plannedInflow)}</span></div>
+          <div class="cl-stat-sub tabular-nums">โอนแล้ว ${cl.checkedWeeksCount}/${cl.totalWeeks} สัปดาห์ · Cashbox ตอนนี้ ${formatTHB(cl.cashboxNow)}</div>
+        </div>
+
+        <div class="cl-stat-box">
+          <div class="row-between" style="gap: 6px;">
+            <span class="cl-stat-label">โควตาบิล + Skincare</span>
+            <span class="badge ${quotaBadgeClass} tabular-nums" style="padding: 1px 7px; font-size: 0.68rem;">${cl.quotaPercent}%</span>
+          </div>
+          <div class="cl-stat-val tabular-nums ${cl.quotaStatus === "over" ? "text-expense" : ""}">
+            ${formatTHB(cl.quotaUsed)} <span class="cl-stat-total">/ ${formatTHB(cl.quotaCap)}</span>
+          </div>
+          <div class="progress-track progress-sm" style="margin: 5px 0 4px;">
+            <div class="progress-fill ${esc(cl.quotaStatus)}" style="width: ${cl.quotaPercent}%;"></div>
+          </div>
+          <div class="cl-stat-sub tabular-nums">${esc(quotaRemainText)}</div>
+        </div>
+
+        <div class="cl-stat-box cl-stat-saving">
+          <div class="row-between" style="gap: 6px;">
+            <span class="cl-stat-label">สิ้นเดือนโยนเข้า Pocket Saving</span>
+            ${cl.savingLocked ? `<span class="badge badge-savings" style="padding: 1px 7px; font-size: 0.68rem;">ล็อกแล้ว</span>` : ""}
+          </div>
+          <div class="cl-stat-val text-savings tabular-nums">${formatTHB(cl.savingAmount)}</div>
+          <div class="cl-stat-sub tabular-nums">
+            ขั้นต่ำตามแผน ${formatTHB(cl.baselineSavingAtFullCap)}${
+              cl.savingAmount > cl.baselineSavingAtFullCap
+                ? ` (+ประหยัดโควตา ${formatTHB(cl.savingAmount - cl.baselineSavingAtFullCap)})`
+                : ""
+            }
+          </div>
+        </div>
+      </div>
+
+      ${
+        cl.collapsed
+          ? ""
+          : `
+        <div class="cl-body">
+          <!-- Section 1: Weekly K PLUS -> MAKE Transfers -->
+          <div class="cl-section">
+            <div class="cl-section-head">
+              <div>
+                <h3 class="cl-section-title">1. ทุกสัปดาห์: โอน K PLUS → MAKE (${formatTHB(cl.weeklyMakeTransfer)}/สัปดาห์)</h3>
+                <p class="cl-section-desc tabular-nums">เงินเข้า ${formatTHB(cl.weeklyIncome)} → เก็บเข้า MAKE ${formatTHB(cl.weeklyMakeTransfer)} · ทิ้งไว้ใน K PLUS ${formatTHB(cl.weeklyKeepInKPlus)} ไว้กินใช้</p>
+              </div>
+              <button
+                type="button"
+                class="btn ${cl.hasWeek5 ? "btn-primary" : "btn-ghost"} btn-xs"
+                data-action="cl-toggle-week5"
+                title="เปิดใช้สำหรับเดือนที่มีเงินเข้า 5 รอบสัปดาห์"
+              >${cl.hasWeek5 ? "✓ มี Week 5" : "+ Week 5"}</button>
+            </div>
+            <div class="cl-weeks-grid">
+              ${weeksHtml}
+            </div>
+          </div>
+
+          <!-- Section 2: Monthly Bills (8 / 15 / 28) + Skincare under 1,100 THB cap -->
+          <div class="cl-section">
+            <div class="cl-section-head">
+              <div>
+                <h3 class="cl-section-title">2. วันจ่ายบิล (8 / 15 / 28) &amp; Skincare — เพดานรวมไม่เกิน ${formatTHB(cl.quotaCap)}/เดือน</h3>
+                <p class="cl-section-desc tabular-nums">ถึงวันจ่ายค่อยดึงเงินใน MAKE ใส่ Pocket นั้นๆ แล้วจ่ายออก (บิลประจำ ${formatTHB(cl.fixedBillsTotal)} · Skincare ${formatTHB(cl.skincareTotal)})</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-xs" data-action="cl-open-add-skincare">
+                + เพิ่มยอด Skincare
+              </button>
+            </div>
+            <div class="cl-list">
+              ${billsHtml}
+              ${skincareHtml}
+            </div>
+          </div>
+
+          <!-- Section 3: End-of-Month Sweep to Pocket Saving & Lock -->
+          <div class="cl-section">
+            <div class="cl-saving-banner ${cl.savingLocked ? "is-locked" : ""}">
+              <div class="cl-row-left">
+                <button
+                  type="button"
+                  class="cl-check-btn cl-check-saving ${cl.savingLocked ? "checked" : ""}"
+                  data-action="cl-toggle-saving"
+                  aria-pressed="${cl.savingLocked ? "true" : "false"}"
+                  aria-label="เช็คโยนเงินเหลือเข้า Pocket Saving แล้วล็อกไว้"
+                >${cl.savingLocked ? ICONS.check : ICONS.lock}</button>
+                <div class="cl-item-info">
+                  <div class="cl-item-title-row">
+                    <span class="cl-item-title">3. สิ้นเดือน: โยนเงินที่เหลือใน Cashbox เข้า Pocket Saving แล้วล็อกไว้</span>
+                    ${cl.savingLocked ? `<span class="badge badge-savings">ล็อกเข้า Saving แล้ว</span>` : ""}
+                  </div>
+                  <div class="cl-item-sub tabular-nums">
+                    โอนครบเดือน ${formatTHB(cl.plannedInflow)} − ใช้โควตา ${formatTHB(cl.quotaUsed)} = เหลือโยนเข้า Pocket Saving <strong>${formatTHB(cl.savingAmount)}</strong>${cl.hasSavingOverride ? " (กำหนดยอดเอง)" : ""}
+                  </div>
+                </div>
+              </div>
+              <div class="cl-row-right">
+                <div class="cl-amount text-savings tabular-nums">${formatTHB(cl.savingAmount)}</div>
+                <button
+                  type="button"
+                  class="btn-icon btn-sm"
+                  data-action="cl-edit-saving"
+                  title="ปรับยอดโยนเข้า Pocket Saving"
+                  aria-label="ปรับยอดโยนเข้า Pocket Saving"
+                >${ICONS.edit}</button>
+                ${
+                  cl.isSavingSent
+                    ? `<span class="badge badge-savings">บวกเข้าออมสะสมแล้ว</span>`
+                    : `<button
+                        type="button"
+                        class="btn shimmer-btn btn-xs"
+                        data-action="cl-send-saving"
+                        ${cl.savingAmount <= 0 ? "disabled" : ""}
+                        title="บันทึกเข้าออมสะสมรวมและประวัติรายการเงิน (ไม่หักงบกิน 1,400 ฿ ซ้ำ)"
+                      >${ICONS.send}<span>ส่งเข้าออมสะสม/รายการเงิน</span></button>`
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      `
+      }
+    </section>
+  `;
+}
+
 /**
  * Render the minimal Magic UI Dashboard focused on:
  * 1. Weekly remaining balance + quick add/transfer actions (Border Beam Hero)
- * 2. Today's remaining budget ("งบวันนี้เหลือกี่บาท") + Account balances (Magic Cards)
- * 3. Quick income / quick save buttons + Recent 5 transactions
+ * 2. Today's remaining budget ("งบวันนี้เหลือกี่บาท") + Quick income / quick save buttons
+ * 3. MAKE Monthly & Weekly Checklist + Quota Tracker
+ * 4. Account balances (Magic Cards) + Recent 5 transactions
  */
-function renderDashboardView(container, state) {
+function renderDashboardView(container, state, uiState) {
   if (!container) return;
 
   const txs = Array.isArray(state?.transactions) ? state.transactions : [];
@@ -5651,6 +7217,9 @@ function renderDashboardView(container, state) {
         </article>
       </section>
 
+      <!-- MAKE Monthly & Weekly Routine Checklist Card -->
+      ${renderMakeChecklistCard(state, uiState)}
+
       <!-- Row 2: Per-Account Balances (Bank Account & TrueMoney Magic Cards) -->
       <section class="grid-2 blur-fade blur-fade-d2" aria-label="ยอดเงินคงเหลือแต่ละบัญชี">
         ${renderAccountMagicCard("Bank Account", m.ch["Bank Account"], "var(--beam-via)")}
@@ -5834,6 +7403,13 @@ function renderTxItemRow(tx, isCurrentWeek) {
       </button>
     `;
 
+  let makeBadge = "";
+  if (tx.cashAlreadyDeducted && tx.checklistKey) {
+    makeBadge = `<span class="badge badge-savings" style="padding: 1px 7px; font-size: 0.68rem;">MAKE · ไม่หักงบกินซ้ำ</span>`;
+  } else if (tx.isMakeAllocation) {
+    makeBadge = `<span class="badge badge-transfer" style="padding: 1px 7px; font-size: 0.68rem;">กันเข้า MAKE</span>`;
+  }
+
   return `
     <div class="tx-row">
       <div class="tx-left">
@@ -5844,6 +7420,7 @@ function renderTxItemRow(tx, isCurrentWeek) {
             <span class="tabular-nums">${esc(formatShortDate(tx.date, true))}</span>
             <span>· ${channelLabel}</span>
             ${advBadge}
+            ${makeBadge}
             ${archiveBadge}
             ${noteHtml}
           </div>
@@ -8984,6 +10561,440 @@ function openWriteOffAdvanceModal(state, pendingItem, { onSubmit } = {}) {
   return dialog;
 }
 
+/**
+ * Open modal to edit a MAKE monthly bill amount (Net / AI Bills / YT Premium).
+ */
+function openChecklistBillModal(bill, config, onSubmit) {
+  if (!bill) return null;
+  const isYT = bill.key === "yt";
+  const ytFullInit = r2(config?.defaultBills?.ytFull ?? 400);
+
+  const html = `
+    ${renderModalHeader(`แก้ไขยอด · ${bill.title} (${bill.dayLabel})`)}
+    <form id="clBillForm" novalidate>
+      <div class="modal-body stack-md">
+        <div class="field">
+          <label class="field-label" for="clBillAmountInput">
+            ${isYT ? "ยอดส่วนของเราที่นับในโควตา MAKE (บาท)" : "จำนวนเงินบิล (บาท)"}
+          </label>
+          <div class="input-group">
+            <span class="input-prefix">฿</span>
+            <input
+              id="clBillAmountInput"
+              type="number"
+              step="0.01"
+              min="0"
+              inputmode="decimal"
+              class="input tabular-nums"
+              value="${esc(String(bill.amount))}"
+              required
+              autofocus
+            />
+          </div>
+        </div>
+
+        ${
+          isYT
+            ? `
+          <div class="field">
+            <label class="field-label" for="clYtFullInput">ยอดตัดบัตรเต็มก่อนหารเพื่อน (บาท)</label>
+            <div class="input-group">
+              <span class="input-prefix">฿</span>
+              <input
+                id="clYtFullInput"
+                type="number"
+                step="0.01"
+                min="0"
+                inputmode="decimal"
+                class="input tabular-nums"
+                value="${esc(String(ytFullInit))}"
+              />
+            </div>
+            <span class="field-hint">แสดงเป็นข้อความช่วยจำว่าต้องสำรองเงินใน MAKE เท่าไหร่ตั้งแต่ Week 1</span>
+          </div>
+        `
+            : ""
+        }
+
+        <label class="checkbox-row">
+          <input id="clBillDefaultCheck" type="checkbox" checked />
+          <span>ใช้ยอดนี้เป็นค่าเริ่มต้นสำหรับเดือนถัดไปด้วย</span>
+        </label>
+
+        <div id="clBillError" class="field-error" role="alert" hidden></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-modal-close>ยกเลิก</button>
+        <button type="submit" id="clBillSubmitBtn" class="btn btn-primary">บันทึกยอดบิล</button>
+      </div>
+    </form>
+  `;
+
+  const dialog = openModal(html, { size: "sm" });
+  if (!dialog) return null;
+
+  const form = dialog.querySelector("#clBillForm");
+  const amtInput = dialog.querySelector("#clBillAmountInput");
+  const ytFullInput = dialog.querySelector("#clYtFullInput");
+  const defCheck = dialog.querySelector("#clBillDefaultCheck");
+  const errorEl = dialog.querySelector("#clBillError");
+  const submitBtn = dialog.querySelector("#clBillSubmitBtn");
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const amount = r2(amtInput.value);
+    const ytFull = ytFullInput ? r2(ytFullInput.value) : null;
+    if (!Number.isFinite(amount) || amount < 0) {
+      showInlineError(errorEl, "กรุณาระบุจำนวนเงินตั้งแต่ 0 บาทขึ้นไป");
+      amtInput.focus();
+      return;
+    }
+    showInlineError(errorEl, "");
+    await runWithBusy(submitBtn, async () => {
+      const ok = await onSubmit?.({
+        amount,
+        updateDefault: Boolean(defCheck?.checked),
+        ytFull
+      });
+      if (ok !== false) closeModal();
+    });
+  });
+
+  return dialog;
+}
+
+/**
+ * Open modal to add a Skincare purchase under the 1,100 THB monthly MAKE quota.
+ */
+function openChecklistSkincareModal({ defaultDate = "", quotaRemaining = 0 } = {}, onSubmit) {
+  const initDate = ISO_RE.test(defaultDate) ? defaultDate : toLocalISODate(new Date());
+  const remainHint =
+    quotaRemaining >= 0
+      ? `งบ Skincare คงเหลือในเพดานเดือนนี้: ${formatTHB(quotaRemaining)}`
+      : `ขณะนี้ใช้เกินเพดานโควตาเดือนนี้แล้ว ${formatTHB(Math.abs(quotaRemaining))}`;
+
+  const html = `
+    ${renderModalHeader("เพิ่มรายการซื้อ Skincare (โควตา MAKE)")}
+    <form id="clSkincareForm" novalidate>
+      <div class="modal-body stack-md">
+        <div class="field">
+          <label class="field-label" for="clSkinAmountInput">จำนวนเงินที่ดึงจาก MAKE (บาท)</label>
+          <div class="input-group">
+            <span class="input-prefix">฿</span>
+            <input
+              id="clSkinAmountInput"
+              type="number"
+              step="0.01"
+              min="0.01"
+              inputmode="decimal"
+              class="input tabular-nums"
+              placeholder="0.00"
+              required
+              autofocus
+            />
+          </div>
+          <span class="field-hint tabular-nums">${esc(remainHint)}</span>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="clSkinLabelInput">ชื่อไอเทม / หมายเหตุ</label>
+          <input
+            id="clSkinLabelInput"
+            type="text"
+            class="input"
+            placeholder="เช่น กันแดด, คลีนเซอร์, เซรั่ม..."
+            maxlength="80"
+          />
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="clSkinDateInput">วันที่ซื้อ</label>
+          <input
+            id="clSkinDateInput"
+            type="date"
+            class="input tabular-nums"
+            value="${esc(initDate)}"
+            required
+          />
+        </div>
+
+        <label class="checkbox-row">
+          <input id="clSkinSendLedgerCheck" type="checkbox" />
+          <span>ส่งบันทึกลงประวัติ "รายการเงิน" ทันที (ไม่หักงบค่ากิน 1,400 ฿ ซ้ำ)</span>
+        </label>
+
+        <div id="clSkinError" class="field-error" role="alert" hidden></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-modal-close>ยกเลิก</button>
+        <button type="submit" id="clSkinSubmitBtn" class="btn btn-primary">+ เพิ่มรายการ Skincare</button>
+      </div>
+    </form>
+  `;
+
+  const dialog = openModal(html, { size: "sm" });
+  if (!dialog) return null;
+
+  const form = dialog.querySelector("#clSkincareForm");
+  const amtInput = dialog.querySelector("#clSkinAmountInput");
+  const labelInput = dialog.querySelector("#clSkinLabelInput");
+  const dateInput = dialog.querySelector("#clSkinDateInput");
+  const sendCheck = dialog.querySelector("#clSkinSendLedgerCheck");
+  const errorEl = dialog.querySelector("#clSkinError");
+  const submitBtn = dialog.querySelector("#clSkinSubmitBtn");
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const amount = r2(amtInput.value);
+    const label = String(labelInput.value || "").trim() || "Skincare";
+    const date = String(dateInput.value || "").trim();
+
+    if (!(amount > 0)) {
+      showInlineError(errorEl, "กรุณาระบุจำนวนเงินมากกว่า 0 บาท");
+      amtInput.focus();
+      return;
+    }
+    if (!ISO_RE.test(date)) {
+      showInlineError(errorEl, "กรุณาเลือกวันที่ให้ถูกต้อง");
+      dateInput.focus();
+      return;
+    }
+
+    showInlineError(errorEl, "");
+    await runWithBusy(submitBtn, async () => {
+      const ok = await onSubmit?.({
+        label,
+        amount,
+        date,
+        checked: true,
+        sendToLedger: Boolean(sendCheck?.checked)
+      });
+      if (ok !== false) closeModal();
+    });
+  });
+
+  return dialog;
+}
+
+/**
+ * Open modal to adjust or reset the end-of-month Pocket Saving amount for a month.
+ */
+function openChecklistSavingModal(summary, onSubmit) {
+  if (!summary) return null;
+  const html = `
+    ${renderModalHeader("ปรับยอดโยนเข้า Pocket Saving สิ้นเดือน")}
+    <form id="clSavingForm" novalidate>
+      <div class="modal-body stack-md">
+        <p class="text-secondary" style="font-size: 0.85rem;">
+          ยอดคำนวณอัตโนมัติของเดือนนี้คือ <strong class="tabular-nums text-savings">${formatTHB(summary.projectedSaving)}</strong>
+          (โอนเข้า MAKE ${formatTHB(summary.plannedInflow)} − ใช้โควตา ${formatTHB(summary.quotaUsed)})
+        </p>
+
+        <div class="field">
+          <label class="field-label" for="clSavingInput">ยอดที่จะโยนเข้า Pocket Saving (บาท)</label>
+          <div class="input-group">
+            <span class="input-prefix">฿</span>
+            <input
+              id="clSavingInput"
+              type="number"
+              step="0.01"
+              min="0"
+              inputmode="decimal"
+              class="input tabular-nums"
+              value="${esc(String(summary.savingAmount))}"
+              required
+              autofocus
+            />
+          </div>
+        </div>
+
+        <div id="clSavingError" class="field-error" role="alert" hidden></div>
+      </div>
+
+      <div class="modal-footer" style="justify-content: space-between; flex-wrap: wrap;">
+        <button type="button" id="clSavingResetBtn" class="btn btn-ghost btn-sm">ใช้ยอดคำนวณอัตโนมัติ</button>
+        <div class="row-wrap">
+          <button type="button" class="btn btn-secondary" data-modal-close>ยกเลิก</button>
+          <button type="submit" id="clSavingSubmitBtn" class="btn btn-primary">บันทึกยอด</button>
+        </div>
+      </div>
+    </form>
+  `;
+
+  const dialog = openModal(html, { size: "sm" });
+  if (!dialog) return null;
+
+  const form = dialog.querySelector("#clSavingForm");
+  const input = dialog.querySelector("#clSavingInput");
+  const resetBtn = dialog.querySelector("#clSavingResetBtn");
+  const errorEl = dialog.querySelector("#clSavingError");
+  const submitBtn = dialog.querySelector("#clSavingSubmitBtn");
+
+  resetBtn?.addEventListener("click", async () => {
+    await onSubmit?.(null);
+    closeModal();
+  });
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const val = r2(input.value);
+    if (!Number.isFinite(val) || val < 0) {
+      showInlineError(errorEl, "กรุณาระบุจำนวนเงินตั้งแต่ 0 บาทขึ้นไป");
+      input.focus();
+      return;
+    }
+    showInlineError(errorEl, "");
+    await runWithBusy(submitBtn, async () => {
+      const ok = await onSubmit?.(val === summary.projectedSaving ? null : val);
+      if (ok !== false) closeModal();
+    });
+  });
+
+  return dialog;
+}
+
+/**
+ * Open modal to configure weekly income (2,000), weekly MAKE transfer (600), and monthly cap (1,100).
+ */
+function openChecklistConfigModal(config, onSubmit) {
+  const incInit = r2(config?.weeklyIncome ?? 2000);
+  const trInit = r2(config?.weeklyMakeTransfer ?? 600);
+  const capInit = r2(config?.monthlyQuotaCap ?? 1100);
+
+  const html = `
+    ${renderModalHeader("ตั้งค่าแผนโอนเงิน K PLUS → MAKE")}
+    <form id="clConfigForm" novalidate>
+      <div class="modal-body stack-md">
+        <div class="form-grid">
+          <div class="field">
+            <label class="field-label" for="clCfgIncome">เงินเข้ารายสัปดาห์ (บาท)</label>
+            <div class="input-group">
+              <span class="input-prefix">฿</span>
+              <input
+                id="clCfgIncome"
+                type="number"
+                step="1"
+                min="1"
+                inputmode="decimal"
+                class="input tabular-nums"
+                value="${esc(String(incInit))}"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="clCfgTransfer">โอนเข้า MAKE ต่อสัปดาห์ (บาท)</label>
+            <div class="input-group">
+              <span class="input-prefix">฿</span>
+              <input
+                id="clCfgTransfer"
+                type="number"
+                step="1"
+                min="0"
+                inputmode="decimal"
+                class="input tabular-nums"
+                value="${esc(String(trInit))}"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="field full">
+            <label class="field-label" for="clCfgCap">เพดานโควตาบิล + Skincare ต่อเดือน (บาท)</label>
+            <div class="input-group">
+              <span class="input-prefix">฿</span>
+              <input
+                id="clCfgCap"
+                type="number"
+                step="1"
+                min="1"
+                inputmode="decimal"
+                class="input tabular-nums"
+                value="${esc(String(capInit))}"
+                required
+              />
+            </div>
+          </div>
+        </div>
+
+        <div id="clCfgPreview" class="split-box tabular-nums" style="font-size: 0.83rem;"></div>
+        <div id="clCfgError" class="field-error" role="alert" hidden></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-modal-close>ยกเลิก</button>
+        <button type="submit" id="clCfgSubmitBtn" class="btn btn-primary">บันทึกแผน</button>
+      </div>
+    </form>
+  `;
+
+  const dialog = openModal(html, { size: "sm" });
+  if (!dialog) return null;
+
+  const form = dialog.querySelector("#clConfigForm");
+  const incInput = dialog.querySelector("#clCfgIncome");
+  const trInput = dialog.querySelector("#clCfgTransfer");
+  const capInput = dialog.querySelector("#clCfgCap");
+  const previewEl = dialog.querySelector("#clCfgPreview");
+  const errorEl = dialog.querySelector("#clCfgError");
+  const submitBtn = dialog.querySelector("#clCfgSubmitBtn");
+
+  const updatePreview = () => {
+    const inc = r2(incInput.value);
+    const tr = r2(trInput.value);
+    const cap = r2(capInput.value);
+    const keep = Math.max(0, r2(inc - tr));
+    const m4 = r2(tr * 4);
+    const savMin = Math.max(0, r2(m4 - cap));
+    if (previewEl) {
+      previewEl.innerHTML = `
+        <div>• ทิ้งไว้กินใช้ใน K PLUS: <strong>${formatTHB(keep)} / สัปดาห์</strong></div>
+        <div>• โอนเข้า MAKE (4 สัปดาห์): <strong>${formatTHB(m4)} / เดือน</strong></div>
+        <div>• หักเพดาน ${formatTHB(cap)} แล้วจะเหลือเข้า Pocket Saving ขั้นต่ำ: <strong class="text-savings">${formatTHB(savMin)} / เดือน</strong></div>
+      `;
+    }
+  };
+
+  incInput?.addEventListener("input", updatePreview);
+  trInput?.addEventListener("input", updatePreview);
+  capInput?.addEventListener("input", updatePreview);
+  updatePreview();
+
+  form?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const weeklyIncome = r2(incInput.value);
+    const weeklyMakeTransfer = r2(trInput.value);
+    const monthlyQuotaCap = r2(capInput.value);
+
+    if (!(weeklyIncome > 0)) {
+      showInlineError(errorEl, "เงินเข้ารายสัปดาห์ต้องมากกว่า 0 บาท");
+      incInput.focus();
+      return;
+    }
+    if (weeklyMakeTransfer < 0 || weeklyMakeTransfer > weeklyIncome) {
+      showInlineError(errorEl, "ยอดโอนเข้า MAKE ต้องไม่ติดลบและไม่เกินเงินเข้ารายสัปดาห์");
+      trInput.focus();
+      return;
+    }
+    if (!(monthlyQuotaCap > 0)) {
+      showInlineError(errorEl, "เพดานโควตาต่อเดือนต้องมากกว่า 0 บาท");
+      capInput.focus();
+      return;
+    }
+
+    showInlineError(errorEl, "");
+    await runWithBusy(submitBtn, async () => {
+      const ok = await onSubmit?.({ weeklyIncome, weeklyMakeTransfer, monthlyQuotaCap });
+      if (ok !== false) closeModal();
+    });
+  });
+
+  return dialog;
+}
+
 exports.openTransactionModal = openTransactionModal;
 exports.openTransferModal = openTransferModal;
 exports.openQuickAmountsModal = openQuickAmountsModal;
@@ -8998,6 +11009,10 @@ exports.openCategoryBudgetModal = openCategoryBudgetModal;
 exports.openWeeklyCapModal = openWeeklyCapModal;
 exports.openRepayAdvanceModal = openRepayAdvanceModal;
 exports.openWriteOffAdvanceModal = openWriteOffAdvanceModal;
+exports.openChecklistBillModal = openChecklistBillModal;
+exports.openChecklistSkincareModal = openChecklistSkincareModal;
+exports.openChecklistSavingModal = openChecklistSavingModal;
+exports.openChecklistConfigModal = openChecklistConfigModal;
     },
     "src/app.js": function (exports, __require) {
 const {
@@ -9048,6 +11063,10 @@ const { renderDashboardView } = __require("src/ui/dashboardView.js");
 const { renderTransactionsView } = __require("src/ui/transactionsView.js");
 const { renderSettingsView } = __require("src/ui/settingsView.js");
 const {
+  openChecklistBillModal,
+  openChecklistConfigModal,
+  openChecklistSavingModal,
+  openChecklistSkincareModal,
   openCumulativeSavingsModal,
   openQuickAmountsModal,
   openRepayAdvanceModal,
@@ -9059,6 +11078,26 @@ const {
   openWeeklyCapModal,
   openWriteOffAdvanceModal
 } = __require("src/ui/modals.js");
+const {
+  addChecklistSkincare,
+  computeChecklistSummary,
+  deleteChecklistSkincare,
+  getCurrentMonthKey,
+  sendChecklistBillToLedger,
+  sendChecklistSavingToLedger,
+  sendChecklistSkincareToLedger,
+  sendChecklistWeekToLedger,
+  setChecklistSavingOverride,
+  shiftMonthKey,
+  toggleChecklistBill,
+  toggleChecklistCollapsed,
+  toggleChecklistSavingLock,
+  toggleChecklistSkincare,
+  toggleChecklistWeek,
+  toggleChecklistWeek5,
+  updateChecklistBillAmount,
+  updateChecklistConfig
+} = __require("src/features/checklist.js");
 
 const VIEW_TITLES = {
   dashboard: "หน้าหลัก",
@@ -9071,6 +11110,7 @@ let state = freshState();
 const uiState = {
   activeView: "dashboard",
   theme: "dark",
+  checklistMonth: "",
   txScope: "current",
   txFilters: {
     search: "",
@@ -9324,6 +11364,10 @@ function openTransferFlow() {
       return true;
     }
   });
+}
+
+function getActiveChecklistMonth() {
+  return uiState.checklistMonth || getCurrentMonthKey();
 }
 
 async function handleActionClick(el) {
@@ -9720,6 +11764,223 @@ async function handleActionClick(el) {
       if (b) b.hidden = true;
       persistAndRender();
       showToast("ล้างข้อมูลทั้งหมดเรียบร้อยแล้ว", "success");
+      break;
+    }
+    case "cl-prev-month": {
+      uiState.checklistMonth = shiftMonthKey(getActiveChecklistMonth(), -1);
+      renderCurrentView();
+      break;
+    }
+    case "cl-next-month": {
+      uiState.checklistMonth = shiftMonthKey(getActiveChecklistMonth(), 1);
+      renderCurrentView();
+      break;
+    }
+    case "cl-today-month": {
+      uiState.checklistMonth = "";
+      renderCurrentView();
+      break;
+    }
+    case "cl-toggle-collapse": {
+      toggleChecklistCollapsed(state);
+      persistAndRender();
+      break;
+    }
+    case "cl-open-config": {
+      const ym = getActiveChecklistMonth();
+      const sum = computeChecklistSummary(state, ym);
+      openChecklistConfigModal(sum.config, (patch) => {
+        if (!updateChecklistConfig(state, patch)) {
+          showToast("ค่าแผนเงินไม่ถูกต้อง", "error");
+          return false;
+        }
+        persistAndRender();
+        showToast("อัปเดตแผนโอนเงิน K PLUS → MAKE แล้ว", "success");
+        return true;
+      });
+      break;
+    }
+    case "cl-toggle-week5": {
+      const ym = getActiveChecklistMonth();
+      const enabled = toggleChecklistWeek5(state, ym);
+      persistAndRender();
+      showToast(
+        enabled ? "เพิ่ม Week 5 สำหรับเดือนที่มี 5 รอบสัปดาห์แล้ว" : "ปรับกลับเป็น 4 สัปดาห์มาตรฐานแล้ว",
+        "info"
+      );
+      break;
+    }
+    case "cl-toggle-week": {
+      const ym = getActiveChecklistMonth();
+      const idx = Number(el.getAttribute("data-week"));
+      toggleChecklistWeek(state, ym, idx);
+      persistAndRender();
+      break;
+    }
+    case "cl-send-week": {
+      const ym = getActiveChecklistMonth();
+      const idx = Number(el.getAttribute("data-week"));
+      const res = sendChecklistWeekToLedger(state, ym, idx);
+      if (!res) {
+        showToast("ไม่สามารถส่งรายการสัปดาห์นี้ได้", "error");
+        break;
+      }
+      if (res.alreadySent) {
+        showToast("รายการสัปดาห์นี้ถูกส่งเข้ารายการเงินไปแล้ว", "info");
+        break;
+      }
+      persistAndRender();
+      showToast(
+        `บันทึกเงินเข้า +${formatTHB(res.incomeTx.amount)} และกันเข้า MAKE ${res.transferTx ? `-${formatTHB(res.transferTx.amount)}` : "฿0"} (เหลืองบกินใช้ +${formatTHB(res.netAdded)})`,
+        "success"
+      );
+      break;
+    }
+    case "cl-toggle-bill": {
+      const ym = getActiveChecklistMonth();
+      const key = el.getAttribute("data-bill");
+      toggleChecklistBill(state, ym, key);
+      persistAndRender();
+      break;
+    }
+    case "cl-edit-bill": {
+      const ym = getActiveChecklistMonth();
+      const key = el.getAttribute("data-bill");
+      const sum = computeChecklistSummary(state, ym);
+      const bill = sum.bills.find((b) => b.key === key);
+      if (!bill) break;
+      openChecklistBillModal(bill, sum.config, ({ amount, updateDefault, ytFull }) => {
+        if (!updateChecklistBillAmount(state, ym, key, amount, { updateDefault, ytFull })) {
+          showToast("ไม่สามารถแก้ไขยอดบิลได้", "error");
+          return false;
+        }
+        persistAndRender();
+        showToast(`อัปเดตยอด${bill.title}เป็น ${formatTHB(amount)} แล้ว`, "success");
+        return true;
+      });
+      break;
+    }
+    case "cl-send-bill": {
+      const ym = getActiveChecklistMonth();
+      const key = el.getAttribute("data-bill");
+      const res = sendChecklistBillToLedger(state, ym, key);
+      if (!res) {
+        showToast("ไม่สามารถส่งรายการบิลได้ (ยอดต้องมากกว่า ฿0)", "warning");
+        break;
+      }
+      if (res.alreadySent) {
+        showToast("บิลนี้ถูกส่งเข้ารายการเงินไปแล้ว", "info");
+        break;
+      }
+      persistAndRender();
+      showToast(`ส่งบิล ${formatTHB(res.tx.amount)} ลงประวัติรายการเงินแล้ว (ไม่หักงบกินซ้ำ)`, "success");
+      break;
+    }
+    case "cl-open-add-skincare": {
+      const ym = getActiveChecklistMonth();
+      const sum = computeChecklistSummary(state, ym);
+      const todayISO = toLocalISODate(new Date());
+      const defaultDate = todayISO.startsWith(ym) ? todayISO : `${ym}-01`;
+      openChecklistSkincareModal(
+        { defaultDate, quotaRemaining: sum.quotaRemaining },
+        ({ label, amount, date, checked, sendToLedger }) => {
+          const item = addChecklistSkincare(state, ym, { label, amount, date, checked });
+          if (!item) {
+            showToast("ไม่สามารถเพิ่มรายการ Skincare ได้", "error");
+            return false;
+          }
+          if (sendToLedger) {
+            sendChecklistSkincareToLedger(state, ym, item.id);
+          }
+          persistAndRender();
+          showToast(
+            sendToLedger
+              ? `เพิ่ม Skincare ${formatTHB(item.amount)} และส่งลงประวัติรายการเงินแล้ว`
+              : `เพิ่ม Skincare "${item.label}" (${formatTHB(item.amount)}) ในโควตา MAKE แล้ว`,
+            "success"
+          );
+          return true;
+        }
+      );
+      break;
+    }
+    case "cl-toggle-skincare": {
+      const ym = getActiveChecklistMonth();
+      const id = el.getAttribute("data-id");
+      toggleChecklistSkincare(state, ym, id);
+      persistAndRender();
+      break;
+    }
+    case "cl-send-skincare": {
+      const ym = getActiveChecklistMonth();
+      const id = el.getAttribute("data-id");
+      const res = sendChecklistSkincareToLedger(state, ym, id);
+      if (!res) {
+        showToast("ไม่สามารถส่งรายการ Skincare ได้", "error");
+        break;
+      }
+      if (res.alreadySent) {
+        showToast("รายการนี้ถูกส่งเข้ารายการเงินไปแล้ว", "info");
+        break;
+      }
+      persistAndRender();
+      showToast(`ส่ง Skincare ${formatTHB(res.tx.amount)} ลงประวัติรายการเงินแล้ว (ไม่หักงบกินซ้ำ)`, "success");
+      break;
+    }
+    case "cl-del-skincare": {
+      const ym = getActiveChecklistMonth();
+      const id = el.getAttribute("data-id");
+      const removed = deleteChecklistSkincare(state, ym, id);
+      if (removed) {
+        persistAndRender();
+        showToast(`ลบรายการ Skincare "${removed.label}" แล้ว`, "info");
+      }
+      break;
+    }
+    case "cl-toggle-saving": {
+      const ym = getActiveChecklistMonth();
+      const locked = toggleChecklistSavingLock(state, ym);
+      persistAndRender();
+      if (locked) {
+        showToast("เช็คโยนเงินเหลือเข้า Pocket Saving & ล็อกเรียบร้อย!", "success");
+      }
+      break;
+    }
+    case "cl-edit-saving": {
+      const ym = getActiveChecklistMonth();
+      const sum = computeChecklistSummary(state, ym);
+      openChecklistSavingModal(sum, (overrideVal) => {
+        if (!setChecklistSavingOverride(state, ym, overrideVal)) {
+          showToast("ยอดออมไม่ถูกต้อง", "error");
+          return false;
+        }
+        persistAndRender();
+        showToast(
+          overrideVal === null
+            ? "รีเซ็ตกลับเป็นยอดคำนวณอัตโนมัติแล้ว"
+            : `ตั้งยอดโยนเข้า Pocket Saving เป็น ${formatTHB(overrideVal)} แล้ว`,
+          "success"
+        );
+        return true;
+      });
+      break;
+    }
+    case "cl-send-saving": {
+      const ym = getActiveChecklistMonth();
+      const res = sendChecklistSavingToLedger(state, ym);
+      if (!res) {
+        showToast("ไม่มียอดเงินเหลือสำหรับส่งเข้าออมสะสม", "warning");
+        break;
+      }
+      if (res.alreadySent) {
+        showToast("ยอดออมของเดือนนี้ถูกส่งเข้าออมสะสมไปแล้ว", "info");
+        break;
+      }
+      persistAndRender();
+      showToast(
+        `บวก +${formatTHB(res.tx.amount)} เข้าออมสะสมรวมและบันทึกลงรายการเงินแล้ว (ไม่หักงบกินซ้ำ)`,
+        "success"
+      );
       break;
     }
   }
