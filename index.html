@@ -2734,7 +2734,7 @@ h1, h2, h3, h4, p {
 
 .cl-summary-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -3446,7 +3446,7 @@ function freshState(refDate) {
     categories: JSON.parse(JSON.stringify(DEFAULT_CATEGORIES)),
     quickAmounts: [500, 1000],
     quickChannel: CHANNELS[0],
-    quickSaveAmounts: [100, 200, 500],
+    quickSaveAmounts: [300, 600],
     quickSaveChannel: CHANNELS[0],
     cumulativeSavings: 0,
     goals: [],
@@ -3711,7 +3711,11 @@ function sanitizeState(p, refDate) {
   const validNums = (a, n) =>
     Array.isArray(a) && a.length === n && a.every((v) => Number(v) > 0) ? a.map(r2) : null;
   s.quickAmounts = validNums(p.quickAmounts, 2) || s.quickAmounts;
-  s.quickSaveAmounts = validNums(p.quickSaveAmounts, 3) || s.quickSaveAmounts;
+  s.quickSaveAmounts =
+    validNums(p.quickSaveAmounts, 2) ||
+    (Array.isArray(p.quickSaveAmounts) && p.quickSaveAmounts.length === 3 && p.quickSaveAmounts.every((v) => Number(v) > 0)
+      ? p.quickSaveAmounts.slice(-2).map(r2)
+      : s.quickSaveAmounts);
   if (CHANNELS.includes(p.quickChannel)) s.quickChannel = p.quickChannel;
   if (CHANNELS.includes(p.quickSaveChannel)) s.quickSaveChannel = p.quickSaveChannel;
 
@@ -6665,53 +6669,6 @@ function renderMakeChecklistCard(state, uiState) {
   const activeYM = uiState?.checklistMonth || getCurrentMonthKey();
   const cl = computeChecklistSummary(state, activeYM);
 
-  const quotaBadgeClass =
-    cl.quotaStatus === "over" ? "badge-over" : cl.quotaStatus === "warn" ? "badge-warn" : "badge-ok";
-  const quotaRemainText =
-    cl.quotaRemaining >= 0
-      ? `เหลืองบ Skincare อีก ${formatTHB(cl.quotaRemaining)}`
-      : `เกินเพดาน ${formatTHB(Math.abs(cl.quotaRemaining))}`;
-
-  const weeksHtml = cl.weeks
-    .map(
-      (w) => `
-        <div class="cl-week-card ${w.checked ? "is-done" : ""}">
-          <div class="cl-week-main">
-            <button
-              type="button"
-              class="cl-check-btn ${w.checked ? "checked" : ""}"
-              data-action="cl-toggle-week"
-              data-week="${w.index}"
-              aria-pressed="${w.checked ? "true" : "false"}"
-              aria-label="เช็คโอนเงินเข้า MAKE ${esc(w.label)}"
-            >${w.checked ? ICONS.check : ""}</button>
-            <div class="cl-item-info">
-              <div class="cl-item-title-row">
-                <span class="cl-item-title">${esc(w.label)} · โอนเข้า MAKE ${formatTHB(w.transferAmount)}</span>
-              </div>
-              <div class="cl-item-sub tabular-nums">
-                เงินเข้า ${formatTHB(w.incomeAmount)} → ทิ้งไว้ K PLUS ${formatTHB(w.keepAmount)} ไว้กินใช้
-              </div>
-            </div>
-          </div>
-          <div class="cl-item-actions">
-            ${
-              w.isSent
-                ? `<span class="badge badge-ok">ส่งเข้ารายการเงินแล้ว</span>`
-                : `<button
-                    type="button"
-                    class="btn btn-secondary btn-xs"
-                    data-action="cl-send-week"
-                    data-week="${w.index}"
-                    title="บันทึกรายรับ +${formatTHB(w.incomeAmount)} และหักเข้า MAKE -${formatTHB(w.transferAmount)} (เหลือยอดกินใช้ +${formatTHB(w.keepAmount)})"
-                  >${ICONS.send}<span>ส่งเข้ารายการเงิน</span></button>`
-            }
-          </div>
-        </div>
-      `
-    )
-    .join("");
-
   const billsHtml = cl.bills
     .map(
       (b) => `
@@ -6858,73 +6815,16 @@ function renderMakeChecklistCard(state, uiState) {
         </div>
       </div>
 
-      <!-- Live 3-Column MAKE Summary Strip (always visible even when collapsed) -->
-      <div class="cl-summary-grid">
-        <div class="cl-stat-box">
-          <div class="cl-stat-label">โอนเข้า MAKE เดือนนี้</div>
-          <div class="cl-stat-val tabular-nums">${formatTHB(cl.transferredInflow)} <span class="cl-stat-total">/ ${formatTHB(cl.plannedInflow)}</span></div>
-          <div class="cl-stat-sub tabular-nums">โอนแล้ว ${cl.checkedWeeksCount}/${cl.totalWeeks} สัปดาห์ · Cashbox ตอนนี้ ${formatTHB(cl.cashboxNow)}</div>
-        </div>
-
-        <div class="cl-stat-box">
-          <div class="row-between" style="gap: 6px;">
-            <span class="cl-stat-label">โควตาบิล + Skincare</span>
-            <span class="badge ${quotaBadgeClass} tabular-nums" style="padding: 1px 7px; font-size: 0.68rem;">${cl.quotaPercent}%</span>
-          </div>
-          <div class="cl-stat-val tabular-nums ${cl.quotaStatus === "over" ? "text-expense" : ""}">
-            ${formatTHB(cl.quotaUsed)} <span class="cl-stat-total">/ ${formatTHB(cl.quotaCap)}</span>
-          </div>
-          <div class="progress-track progress-sm" style="margin: 5px 0 4px;">
-            <div class="progress-fill ${esc(cl.quotaStatus)}" style="width: ${cl.quotaPercent}%;"></div>
-          </div>
-          <div class="cl-stat-sub tabular-nums">${esc(quotaRemainText)}</div>
-        </div>
-
-        <div class="cl-stat-box cl-stat-saving">
-          <div class="row-between" style="gap: 6px;">
-            <span class="cl-stat-label">สิ้นเดือนโยนเข้า Pocket Saving</span>
-            ${cl.savingLocked ? `<span class="badge badge-savings" style="padding: 1px 7px; font-size: 0.68rem;">ล็อกแล้ว</span>` : ""}
-          </div>
-          <div class="cl-stat-val text-savings tabular-nums">${formatTHB(cl.savingAmount)}</div>
-          <div class="cl-stat-sub tabular-nums">
-            ขั้นต่ำตามแผน ${formatTHB(cl.baselineSavingAtFullCap)}${
-              cl.savingAmount > cl.baselineSavingAtFullCap
-                ? ` (+ประหยัดโควตา ${formatTHB(cl.savingAmount - cl.baselineSavingAtFullCap)})`
-                : ""
-            }
-          </div>
-        </div>
-      </div>
-
       ${
         cl.collapsed
           ? ""
           : `
         <div class="cl-body">
-          <!-- Section 1: Weekly K PLUS -> MAKE Transfers -->
+          <!-- Monthly Bills (8 / 15 / 28) + Skincare under 1,100 THB cap -->
           <div class="cl-section">
             <div class="cl-section-head">
               <div>
-                <h3 class="cl-section-title">1. ทุกสัปดาห์: โอน K PLUS → MAKE (${formatTHB(cl.weeklyMakeTransfer)}/สัปดาห์)</h3>
-                <p class="cl-section-desc tabular-nums">เงินเข้า ${formatTHB(cl.weeklyIncome)} → เก็บเข้า MAKE ${formatTHB(cl.weeklyMakeTransfer)} · ทิ้งไว้ใน K PLUS ${formatTHB(cl.weeklyKeepInKPlus)} ไว้กินใช้</p>
-              </div>
-              <button
-                type="button"
-                class="btn ${cl.hasWeek5 ? "btn-primary" : "btn-ghost"} btn-xs"
-                data-action="cl-toggle-week5"
-                title="เปิดใช้สำหรับเดือนที่มีเงินเข้า 5 รอบสัปดาห์"
-              >${cl.hasWeek5 ? "✓ มี Week 5" : "+ Week 5"}</button>
-            </div>
-            <div class="cl-weeks-grid">
-              ${weeksHtml}
-            </div>
-          </div>
-
-          <!-- Section 2: Monthly Bills (8 / 15 / 28) + Skincare under 1,100 THB cap -->
-          <div class="cl-section">
-            <div class="cl-section-head">
-              <div>
-                <h3 class="cl-section-title">2. วันจ่ายบิล (8 / 15 / 28) &amp; Skincare — เพดานรวมไม่เกิน ${formatTHB(cl.quotaCap)}/เดือน</h3>
+                <h3 class="cl-section-title">วันจ่ายบิล (8 / 15 / 28) &amp; Skincare — เพดานรวมไม่เกิน ${formatTHB(cl.quotaCap)}/เดือน</h3>
                 <p class="cl-section-desc tabular-nums">ถึงวันจ่ายค่อยดึงเงินใน MAKE ใส่ Pocket นั้นๆ แล้วจ่ายออก (บิลประจำ ${formatTHB(cl.fixedBillsTotal)} · Skincare ${formatTHB(cl.skincareTotal)})</p>
               </div>
               <button type="button" class="btn btn-secondary btn-xs" data-action="cl-open-add-skincare">
@@ -6934,51 +6834,6 @@ function renderMakeChecklistCard(state, uiState) {
             <div class="cl-list">
               ${billsHtml}
               ${skincareHtml}
-            </div>
-          </div>
-
-          <!-- Section 3: End-of-Month Sweep to Pocket Saving & Lock -->
-          <div class="cl-section">
-            <div class="cl-saving-banner ${cl.savingLocked ? "is-locked" : ""}">
-              <div class="cl-row-left">
-                <button
-                  type="button"
-                  class="cl-check-btn cl-check-saving ${cl.savingLocked ? "checked" : ""}"
-                  data-action="cl-toggle-saving"
-                  aria-pressed="${cl.savingLocked ? "true" : "false"}"
-                  aria-label="เช็คโยนเงินเหลือเข้า Pocket Saving แล้วล็อกไว้"
-                >${cl.savingLocked ? ICONS.check : ICONS.lock}</button>
-                <div class="cl-item-info">
-                  <div class="cl-item-title-row">
-                    <span class="cl-item-title">3. สิ้นเดือน: โยนเงินที่เหลือใน Cashbox เข้า Pocket Saving แล้วล็อกไว้</span>
-                    ${cl.savingLocked ? `<span class="badge badge-savings">ล็อกเข้า Saving แล้ว</span>` : ""}
-                  </div>
-                  <div class="cl-item-sub tabular-nums">
-                    โอนครบเดือน ${formatTHB(cl.plannedInflow)} − ใช้โควตา ${formatTHB(cl.quotaUsed)} = เหลือโยนเข้า Pocket Saving <strong>${formatTHB(cl.savingAmount)}</strong>${cl.hasSavingOverride ? " (กำหนดยอดเอง)" : ""}
-                  </div>
-                </div>
-              </div>
-              <div class="cl-row-right">
-                <div class="cl-amount text-savings tabular-nums">${formatTHB(cl.savingAmount)}</div>
-                <button
-                  type="button"
-                  class="btn-icon btn-sm"
-                  data-action="cl-edit-saving"
-                  title="ปรับยอดโยนเข้า Pocket Saving"
-                  aria-label="ปรับยอดโยนเข้า Pocket Saving"
-                >${ICONS.edit}</button>
-                ${
-                  cl.isSavingSent
-                    ? `<span class="badge badge-savings">บวกเข้าออมสะสมแล้ว</span>`
-                    : `<button
-                        type="button"
-                        class="btn shimmer-btn btn-xs"
-                        data-action="cl-send-saving"
-                        ${cl.savingAmount <= 0 ? "disabled" : ""}
-                        title="บันทึกเข้าออมสะสมรวมและประวัติรายการเงิน (ไม่หักงบกิน 1,400 ฿ ซ้ำ)"
-                      >${ICONS.send}<span>ส่งเข้าออมสะสม/รายการเงิน</span></button>`
-                }
-              </div>
             </div>
           </div>
         </div>
@@ -7024,8 +6879,8 @@ function renderDashboardView(container, state, uiState) {
     : CHANNELS[0];
   const quickAmounts = Array.isArray(state?.quickAmounts) ? state.quickAmounts : [500, 1000];
   const quickSaveAmounts = Array.isArray(state?.quickSaveAmounts)
-    ? state.quickSaveAmounts
-    : [100, 200, 500];
+    ? state.quickSaveAmounts.slice(-2)
+    : [300, 600];
 
   const recentTxs = [...txs]
     .sort((a, b) => {
@@ -7938,7 +7793,7 @@ function renderCategoriesCard(state) {
 /** Render Quick Amounts configuration card. */
 function renderQuickAmountsCard(state) {
   const quickInc = Array.isArray(state?.quickAmounts) ? state.quickAmounts : [500, 1000];
-  const quickSav = Array.isArray(state?.quickSaveAmounts) ? state.quickSaveAmounts : [100, 200, 500];
+  const quickSav = Array.isArray(state?.quickSaveAmounts) ? state.quickSaveAmounts.slice(-2) : [300, 600];
 
   return `
     <section class="card settings-card" aria-label="ปุ่มบันทึกด่วน">
@@ -9081,12 +8936,12 @@ function openTransferModal(state, { tx = null, onSubmit } = {}) {
 
 
 /**
- * Open modal to customize Quick Income (2 buttons) or Quick Save (3 buttons) amounts.
+ * Open modal to customize Quick Income (2 buttons) or Quick Save (2 buttons) amounts.
  */
 function openQuickAmountsModal(state, key, onSave) {
   const isSave = key === "quickSaveAmounts";
-  const count = isSave ? 3 : 2;
-  const fallback = isSave ? [100, 200, 500] : [500, 1000];
+  const count = 2;
+  const fallback = isSave ? [300, 600] : [500, 1000];
   const current = Array.isArray(state?.[key]) && state[key].length === count ? state[key] : fallback;
 
   const html = `
