@@ -6090,12 +6090,10 @@ function computeChecklistSummary(state, ym, refDate = new Date()) {
   const savingChecklistKey = `mk_${targetYM}_saving`;
   const isSavingSent = sentKeys.has(savingChecklistKey);
 
-  const totalSteps = totalWeeks + bills.length + skincare.length + 1;
+  const totalSteps = bills.length + skincare.length;
   const completedSteps =
-    checkedWeeksCount +
     bills.filter((b) => b.checked).length +
-    skincare.filter((s) => s.checked).length +
-    (month.savingLocked ? 1 : 0);
+    skincare.filter((s) => s.checked).length;
 
   let nextReminder = "";
   const dueBill = bills.find((b) => b.dueStatus === "today" || b.dueStatus === "overdue");
@@ -6104,10 +6102,8 @@ function computeChecklistSummary(state, ym, refDate = new Date()) {
     nextReminder = `${dueBill.dueStatus === "today" ? "วันนี้" : "ค้างจ่าย"}: ${dueBill.title} (${formatTHB(dueBill.amount)})`;
   } else if (soonBill) {
     nextReminder = `${soonBill.dueBadge}: ${soonBill.title} (${formatTHB(soonBill.amount)})`;
-  } else if (checkedWeeksCount < totalWeeks) {
-    nextReminder = `รอโอนเข้า MAKE Week ${checkedWeeksCount + 1} (${formatTHB(weeklyMakeTransfer)})`;
-  } else if (!month.savingLocked) {
-    nextReminder = `สิ้นเดือนพร้อมโยน ${formatTHB(savingAmount)} เข้า Pocket Saving`;
+  } else if (completedSteps < totalSteps) {
+    nextReminder = `เหลือรายการที่ยังไม่เช็ค ${totalSteps - completedSteps} รายการ`;
   } else {
     nextReminder = "ทำครบทุกขั้นตอนของเดือนนี้แล้ว";
   }
@@ -10698,7 +10694,7 @@ function openChecklistSavingModal(summary, onSubmit) {
 }
 
 /**
- * Open modal to configure weekly income (2,000), weekly MAKE transfer (600), and monthly cap (1,100).
+ * Open modal to configure the monthly bills + Skincare quota cap.
  */
 function openChecklistConfigModal(config, onSubmit) {
   const incInit = r2(config?.weeklyIncome ?? 2000);
@@ -10706,59 +10702,24 @@ function openChecklistConfigModal(config, onSubmit) {
   const capInit = r2(config?.monthlyQuotaCap ?? 1100);
 
   const html = `
-    ${renderModalHeader("ตั้งค่าแผนโอนเงิน K PLUS → MAKE")}
+    ${renderModalHeader("ตั้งค่าเพดานบิล & Skincare")}
     <form id="clConfigForm" novalidate>
       <div class="modal-body stack-md">
-        <div class="form-grid">
-          <div class="field">
-            <label class="field-label" for="clCfgIncome">เงินเข้ารายสัปดาห์ (บาท)</label>
-            <div class="input-group">
-              <span class="input-prefix">฿</span>
-              <input
-                id="clCfgIncome"
-                type="number"
-                step="1"
-                min="1"
-                inputmode="decimal"
-                class="input tabular-nums"
-                value="${esc(String(incInit))}"
-                required
-              />
-            </div>
-          </div>
-
-          <div class="field">
-            <label class="field-label" for="clCfgTransfer">โอนเข้า MAKE ต่อสัปดาห์ (บาท)</label>
-            <div class="input-group">
-              <span class="input-prefix">฿</span>
-              <input
-                id="clCfgTransfer"
-                type="number"
-                step="1"
-                min="0"
-                inputmode="decimal"
-                class="input tabular-nums"
-                value="${esc(String(trInit))}"
-                required
-              />
-            </div>
-          </div>
-
-          <div class="field full">
-            <label class="field-label" for="clCfgCap">เพดานโควตาบิล + Skincare ต่อเดือน (บาท)</label>
-            <div class="input-group">
-              <span class="input-prefix">฿</span>
-              <input
-                id="clCfgCap"
-                type="number"
-                step="1"
-                min="1"
-                inputmode="decimal"
-                class="input tabular-nums"
-                value="${esc(String(capInit))}"
-                required
-              />
-            </div>
+        <div class="field">
+          <label class="field-label" for="clCfgCap">เพดานโควตาบิล + Skincare ต่อเดือน (บาท)</label>
+          <div class="input-group">
+            <span class="input-prefix">฿</span>
+            <input
+              id="clCfgCap"
+              type="number"
+              step="1"
+              min="1"
+              inputmode="decimal"
+              class="input tabular-nums"
+              value="${esc(String(capInit))}"
+              required
+              autofocus
+            />
           </div>
         </div>
 
@@ -10768,7 +10729,7 @@ function openChecklistConfigModal(config, onSubmit) {
 
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-modal-close>ยกเลิก</button>
-        <button type="submit" id="clCfgSubmitBtn" class="btn btn-primary">บันทึกแผน</button>
+        <button type="submit" id="clCfgSubmitBtn" class="btn btn-primary">บันทึก</button>
       </div>
     </form>
   `;
@@ -10777,50 +10738,27 @@ function openChecklistConfigModal(config, onSubmit) {
   if (!dialog) return null;
 
   const form = dialog.querySelector("#clConfigForm");
-  const incInput = dialog.querySelector("#clCfgIncome");
-  const trInput = dialog.querySelector("#clCfgTransfer");
   const capInput = dialog.querySelector("#clCfgCap");
   const previewEl = dialog.querySelector("#clCfgPreview");
   const errorEl = dialog.querySelector("#clCfgError");
   const submitBtn = dialog.querySelector("#clCfgSubmitBtn");
 
   const updatePreview = () => {
-    const inc = r2(incInput.value);
-    const tr = r2(trInput.value);
     const cap = r2(capInput.value);
-    const keep = Math.max(0, r2(inc - tr));
-    const m4 = r2(tr * 4);
-    const savMin = Math.max(0, r2(m4 - cap));
     if (previewEl) {
       previewEl.innerHTML = `
-        <div>• ทิ้งไว้กินใช้ใน K PLUS: <strong>${formatTHB(keep)} / สัปดาห์</strong></div>
-        <div>• โอนเข้า MAKE (4 สัปดาห์): <strong>${formatTHB(m4)} / เดือน</strong></div>
-        <div>• หักเพดาน ${formatTHB(cap)} แล้วจะเหลือเข้า Pocket Saving ขั้นต่ำ: <strong class="text-savings">${formatTHB(savMin)} / เดือน</strong></div>
+        <div>• เพดานบิลประจำ + Skincare รวมไม่เกิน <strong>${formatTHB(Math.max(0, cap))} / เดือน</strong></div>
       `;
     }
   };
 
-  incInput?.addEventListener("input", updatePreview);
-  trInput?.addEventListener("input", updatePreview);
   capInput?.addEventListener("input", updatePreview);
   updatePreview();
 
   form?.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const weeklyIncome = r2(incInput.value);
-    const weeklyMakeTransfer = r2(trInput.value);
     const monthlyQuotaCap = r2(capInput.value);
 
-    if (!(weeklyIncome > 0)) {
-      showInlineError(errorEl, "เงินเข้ารายสัปดาห์ต้องมากกว่า 0 บาท");
-      incInput.focus();
-      return;
-    }
-    if (weeklyMakeTransfer < 0 || weeklyMakeTransfer > weeklyIncome) {
-      showInlineError(errorEl, "ยอดโอนเข้า MAKE ต้องไม่ติดลบและไม่เกินเงินเข้ารายสัปดาห์");
-      trInput.focus();
-      return;
-    }
     if (!(monthlyQuotaCap > 0)) {
       showInlineError(errorEl, "เพดานโควตาต่อเดือนต้องมากกว่า 0 บาท");
       capInput.focus();
@@ -10829,7 +10767,11 @@ function openChecklistConfigModal(config, onSubmit) {
 
     showInlineError(errorEl, "");
     await runWithBusy(submitBtn, async () => {
-      const ok = await onSubmit?.({ weeklyIncome, weeklyMakeTransfer, monthlyQuotaCap });
+      const ok = await onSubmit?.({
+        weeklyIncome: incInit,
+        weeklyMakeTransfer: trInit,
+        monthlyQuotaCap
+      });
       if (ok !== false) closeModal();
     });
   });
@@ -11637,7 +11579,7 @@ async function handleActionClick(el) {
           return false;
         }
         persistAndRender();
-        showToast("อัปเดตแผนโอนเงิน K PLUS → MAKE แล้ว", "success");
+        showToast("อัปเดตเพดานโควตาบิล & Skincare แล้ว", "success");
         return true;
       });
       break;
